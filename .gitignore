@@ -1,0 +1,22 @@
+# dependencies and build output
+/node_modules
+/.next
+/out
+/build
+/coverage
+
+# local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+
+# local/editor/OS files
+.DS_Store
+*.log
+.idea
+.vscode
+
+# TypeScript and deployment caches
+*.tsbuildinfo
+.vercel
