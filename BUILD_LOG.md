@@ -18,13 +18,13 @@ Entries must reflect actual work and owner-provided hours. Do not fill in person
 
 **Hours worked:** 2
 
-**Shipped today:** No application features were implemented today. Began an interactive introduction to LLM/API concepts, tokens, input/output counts, API request counts, workloads, average tokens per request, token rates, and monthly/annual estimates. Ran lint, typecheck, and production build; all passed. Reviewed existing uncommitted changes and pushed them in today's commit. The calculator's full code walkthrough and systematic manual test are still pending.
+**Shipped today:** No new application feature was implemented today. Reviewed the existing single-workload calculator in the browser, updated project handover documentation, ran lint, typecheck, and production build (all passed), and pushed the reviewed project changes in today's commit. The calculator originated on Day 1 and still needs its complete code walkthrough and systematic manual verification.
 
-**Learned:** Lakshit distinguished an LLM from its training data after correction, identified 5,000 input versus 1,000 output tokens, identified that one API call per page means 10,000 calls for 10,000 pages, and calculated a 5,000-token average from 4,000, 5,000, and 6,000 tokens. He began learning token-based pricing, synthetic examples, and deterministic calculations; the calculator code walkthrough and full manual testing remain incomplete.
+**Learned:** Lakshit focused on understanding the existing calculator and LLM API pricing fundamentals: API requests, input/output tokens, per-million-token rates, synthetic data, and deterministic calculations. In practice, he identified 5,000 input and 1,000 output tokens per request, one request per page for 10,000 pages, and a 5,000-token average from 4,000, 5,000, and 6,000. He changed workload and price values in the browser and observed the monthly estimate change. The full TypeScript walkthrough and formal manual testing remain incomplete.
 
-**Stuck on:** The interactive walkthrough was paused for an urgent pre-midnight commit. The calculator implementation remains AI-written and not fully reviewed by Lakshit. Manual verification of default/reset/zero and changed-input cases is still pending.
+**Stuck on:** Lakshit found the AI-generated calculator difficult to understand because it was implemented before he understood the underlying concepts. He asked for the terminology and business logic to be taught before further development. Starting late limited available development time, so he prioritized learning and preserving progress over rushing into more features. The interactive code walkthrough was paused for the pre-midnight commit; the calculator remains not fully understood, and formal default/reset/zero/changed-input checks are pending.
 
-**Tomorrow:** Resume learning from deterministic calculations, complete the calculator code walkthrough and manual checks, then propose the next requirement and wait for approval before implementation.
+**Tomorrow:** Resume from deterministic calculations, complete the calculator code walkthrough, manually verify it, and only then propose the next assignment requirement for explicit approval. If time permits, continue toward multiple workloads, a broader pricing catalogue, optimization logic, and genuine customer outreach.
 
 ## Day 3 — 2026-12-24
 
