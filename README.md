@@ -1,10 +1,10 @@
 # TokenPilot
 
-TokenPilot is an early-stage LLM cost optimizer concept for teams that want a clearer view of API spend and practical cost-saving options. The current app is an initial homepage; the calculator and report flow are not implemented yet.
+TokenPilot is an early-stage LLM cost optimizer concept for teams that want a clearer view of API spend and practical cost-saving options. The current app includes a one-line manual token-cost calculator with editable workload volumes and price inputs, using a clearly labelled synthetic website-audit example.
 
 ## Status
 
-Initial setup only. No calculator, persistence, AI intake, deployed URL, screenshots, or demo video yet.
+The initial manual single-workload token calculator is implemented; lint, typecheck, and production build pass. Browser manual testing is pending. Multi-workload support, persistence, AI intake, optimization recommendations, deployment, screenshots, and demo video are not implemented yet.
 
 ## Project map
 
@@ -17,6 +17,7 @@ Initial setup only. No calculator, persistence, AI intake, deployed URL, screens
 | Engineering evidence | `ARCHITECTURE.md`, `TESTS.md`, `BUILD_LOG.md`, `RETRO.md`, `docs/INTERVIEW_PREP.md` | Architecture, verification, daily record, retrospective, and learning prep. |
 | Product and business | `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, `METRICS.md` | Required product, research, and business evidence. These are skeletons until genuine work is done. |
 | Supplemental notes | `docs/` | Project notes that are not required as root-level submission files. |
+| Day 1 learning and discovery prep | `docs/PRICING_BASICS.md`, `docs/CUSTOMER_DISCOVERY_STARTER.md` | Token-cost formula/example and an unsent interview guide. |
 
 Assignment-required Markdown files stay at the repository root because the PDF says their exact filenames and location are mandatory.
 

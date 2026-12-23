@@ -2,12 +2,16 @@
 
 ## Current setup
 
-Next.js App Router, React, TypeScript, Tailwind CSS, and ESLint. The initial homepage is a server-rendered route with no client state or external services.
+Next.js App Router, React, TypeScript, Tailwind CSS, and ESLint. `src/app/page.tsx` is a Server Component for the homepage and imports `src/app/workload-calculator.tsx`, a Client Component because it uses React state for editable inputs. There are no external services yet.
 
 ## System diagram
 
 ```text
-Visitor → Next.js page (src/app/page.tsx) → static initial homepage
+Visitor → Server Component (`page.tsx`) → Client Component (`workload-calculator.tsx`)
+                                            ↓ current inputs + price preset
+                                    deterministic `calculateWorkloadCost`
+                                            ↓
+                                       live estimate
 ```
 
 ## Planned data flow

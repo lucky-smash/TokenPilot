@@ -1,3 +1,23 @@
-# Prompts
+# Prompts and AI Use
 
-No LLM prompt is implemented yet. Record the full prompt, output schema, design rationale, and approaches that failed when plain-English intake is built. The assignment only requires an LLM for workload extraction; calculations and recommendations must be deterministic.
+## Product intake prompt
+
+Not implemented. There is currently no LLM endpoint or product prompt. When plain-English workload extraction is built, record the exact system/user prompts, JSON schema, validation behavior, rationale, and failed prompt approaches here. The product LLM must only extract structured workload information; cost math and recommendations must stay deterministic.
+
+## Development-assistant use so far
+
+During initial setup (2026-12-22), OpenAI Codex assisted with the work below. These notes describe development-tool use, not a runtime prompt used by TokenPilot.
+
+- The owner instructed Codex to read the complete Credex PDF, inspect the environment/repository, summarize requirements, and create `REQUIREMENTS.md` before major architecture choices.
+- After the owner said to continue, Codex generated the initial Next.js scaffold, a minimal homepage, and documentation skeletons. The owner later asked for a next-session handoff and a clearer file layout; Codex updated `PROJECT_STATUS.md`, added a file map, and moved supplemental interview notes to `docs/` while keeping assignment-required files at the root.
+- Codex then wrote the first manual calculator implementation before Lakshit had reviewed the cost concepts. Lakshit interrupted implementation and requested a walkthrough before more feature work. The preserved implementation is a one-line calculator; it has passed lint, typecheck, and build, but Lakshit has not yet reviewed or manually tested it. A later typecheck/build error caused by TypeScript inferring price state as literal `1` and `5` was fixed by explicitly typing both states as `number`.
+- Codex used actual lint, TypeScript, build, local HTTP, and npm audit output to fix setup issues and record only verified outcomes.
+- For the initial push, Codex scanned the staged filenames/content for common secret patterns, then committed and pushed with the owner's supplied Git author identity. No API key or product prompt was created.
+
+No product-intake prompt failures or experiments have occurred yet.
+
+## Day 2 chat transition
+
+On 2026-12-23, Lakshit asked to move to a new chat immediately after requesting project-state recovery. No Day 2 product prompt or feature implementation occurred in that transition. The Day 1 AI-written calculator remains unreviewed and manually untested by Lakshit.
+
+Later on Day 2, Codex continued the beginner lesson interactively (LLM vs training data, tokens, input/output, API request count, workload, average tokens, per-million pricing, and monthly/annual cost). Lakshit demonstrated several basic answers. The lesson paused before deterministic-calculation understanding was checked and before the TypeScript code walkthrough/manual test. No new product prompt or application implementation was generated during that learning exchange.

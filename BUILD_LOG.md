@@ -4,27 +4,27 @@ Entries must reflect actual work and owner-provided hours. Do not fill in person
 
 ## Day 1 — 2026-12-22
 
-**Hours worked:** Pending owner input
+**Hours worked:** 3
 
-**Shipped today:** Read the assignment and created `REQUIREMENTS.md`; initialized the Next.js/TypeScript/Tailwind/ESLint app, homepage, documentation skeletons, `.gitignore`, and local Git remote. Lint, typecheck, build, and an HTTP smoke check passed.
+**Shipped today:** Read the assignment and created `REQUIREMENTS.md`; initialized the Next.js/TypeScript/Tailwind/ESLint app and homepage; added the manual single-workload token calculator, a synthetic website-audit example, the token-pricing formula note, and an unsent customer-discovery guide. Created documentation skeletons and pushed the initial project commit. Lint, typecheck, and production build passed. The calculator has not yet been manually tested.
 
-**Learned:** Pending owner input.
+**Learned:** Lakshit focused on understanding the assignment and the business purpose of an LLM cost optimizer, initialized the repository/project with AI assistance, explored PostgreSQL vs Supabase, learned Git author configuration, and established a structured AI-assisted workflow. He has not yet fully reviewed the calculator implementation and plans to do so tomorrow.
 
-**Stuck on:** Initial npm and Git operations were blocked by the restricted shell; they succeeded after access was granted. Generated latest tooling exceeded Node 22.12's engine range, so Next and ESLint were pinned to compatible major lines. A PostCSS audit issue was fixed with a compatible override. One audited-safe ESLint dependency still requests Node 22.13+; lint passes on Node 22.12.
+**Stuck on:** Lakshit initially found the assignment overwhelming because it combines development, customer research, documentation, and business strategy; breaking it into milestones helped. Git author email configuration was a blocker during the first push. Codex started implementation before Lakshit had understood the feature, so the permanent workflow now requires explanation and explicit approval before meaningful feature edits. A TypeScript literal-inference issue in editable price state was also found and fixed during verification.
 
-**Tomorrow:** Pending owner input and actual session outcome.
+**Tomorrow:** Understand and manually test the calculator before implementing any further feature. Start genuine customer outreach when Lakshit is ready; no outreach has been sent yet.
 
 ## Day 2 — 2026-12-23
 
-**Hours worked:** Not recorded
+**Hours worked:** 2
 
-**Shipped today:** Not recorded
+**Shipped today:** No application features were implemented today. Began an interactive introduction to LLM/API concepts, tokens, input/output counts, API request counts, workloads, average tokens per request, token rates, and monthly/annual estimates. Ran lint, typecheck, and production build; all passed. Reviewed existing uncommitted changes and pushed them in today's commit. The calculator's full code walkthrough and systematic manual test are still pending.
 
-**Learned:** Not recorded
+**Learned:** Lakshit distinguished an LLM from its training data after correction, identified 5,000 input versus 1,000 output tokens, identified that one API call per page means 10,000 calls for 10,000 pages, and calculated a 5,000-token average from 4,000, 5,000, and 6,000 tokens. He began learning token-based pricing, synthetic examples, and deterministic calculations; the calculator code walkthrough and full manual testing remain incomplete.
 
-**Stuck on:** Not recorded
+**Stuck on:** The interactive walkthrough was paused for an urgent pre-midnight commit. The calculator implementation remains AI-written and not fully reviewed by Lakshit. Manual verification of default/reset/zero and changed-input cases is still pending.
 
-**Tomorrow:** Not recorded
+**Tomorrow:** Resume learning from deterministic calculations, complete the calculator code walkthrough and manual checks, then propose the next requirement and wait for approval before implementation.
 
 ## Day 3 — 2026-12-24
 

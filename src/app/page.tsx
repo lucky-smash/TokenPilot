@@ -1,3 +1,5 @@
+import WorkloadCalculator from "./workload-calculator";
+
 const steps = [
   ["01", "Map your workload", "Describe the models, request volume, and work each one handles."],
   ["02", "See the real cost", "Get a clear monthly baseline with the assumptions shown."],
@@ -52,11 +54,7 @@ export default function Home() {
         </article>)}</div>
       </section>
 
-      <section className="calculator-placeholder" id="calculator">
-        <div className="placeholder-icon" aria-hidden="true">⌁</div>
-        <div><p className="eyebrow">Coming together</p><h2>Your workload calculator starts here.</h2><p>We’re building a transparent estimate from your real workload details. No made-up savings, and no hidden assumptions.</p></div>
-        <span className="building-badge"><span className="status-dot" /> In progress</span>
-      </section>
+      <WorkloadCalculator />
       <footer><a className="brand" href="#top"><span className="brand-mark" aria-hidden="true">T</span><span>TokenPilot</span></a><span>Clear estimates. Better decisions.</span></footer>
     </main>
   );
