@@ -28,15 +28,15 @@ Entries must reflect actual work and owner-provided hours. Do not fill in person
 
 ## Day 3 — 2026-12-24
 
-**Hours worked:** Not recorded
+**Hours worked:** 1.5
 
 **Shipped today:** Continued the calculator walkthrough and manually verified the original single-workload behavior in the browser. Lakshit observed the expected $100/month baseline, $200/month after doubling requests, $0/month at zero requests, $150/month after changing the output rate, and $100/month after reset. Implemented approved multi-workload rows with per-row inputs/rates and an aggregate estimate; Lakshit confirmed the expected $100/$200/$300/$100 totals, last-row protection, and reset in the browser. Then separated the public landing page at `/` from the `/app` dashboard, added monthly/annualized/workload summary cards, and moved workload management into a compact table with an add/edit form. Lint, typecheck, production build, and HTTP 200 checks for both routes passed. Manual checks of the restructured table/editor are pending. Initiated customer discovery by contacting three former SolutionBowl colleagues individually via WhatsApp: one asked to connect on Dec 25 (time not confirmed), one said he was busy and would reply soon, and one has not responded yet. There are 2 responses and 0 completed qualifying interviews. No customer usage, spend, or product insight has been established.
 
-**Learned:** Not recorded
+**Learned:** This was Lakshit's first experience contacting industry professionals for customer research on a product he is building. He contacted three former SolutionBowl colleagues and received two responses, learning how to begin discovery while the product is still under development. Technically, he explored how workload costs are calculated and combined, changed inputs manually, and compared results with expected calculations.
 
-**Stuck on:** Not recorded
+**Stuck on:** Lakshit still finds parts of the implementation and calculation logic difficult to understand. Most coding was AI-assisted; he directed the work, reviewed the output, and tested functionality, and wants to strengthen his understanding of the implementation. Coordinating customer conversations also depends on other people's availability.
 
-**Tomorrow:** Not recorded
+**Tomorrow:** Connect with Jattin Sir if available (no time is confirmed), continue customer research, verify the redesigned dashboard, expand the pricing catalogue, prioritize the core cost optimization engine, and improve understanding of the calculation logic while progressing with remaining assignment requirements.
 
 ## Day 4 — 2026-12-25
 

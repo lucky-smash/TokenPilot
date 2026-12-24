@@ -20,6 +20,8 @@ No product-intake prompt failures or experiments have occurred yet.
 
 Lakshit explicitly approved multiple-workload support after the existing calculator formula, TypeScript function, React state, and manual single-workload checks were reviewed together. Codex implemented an array of workload objects with per-row request/token/rate values, reused `calculateWorkloadCost` for each row, and summed the returned token totals and costs for a combined estimate. Lakshit manually checked add, row-specific edits, removal, last-row protection, and reset. He then approved separating the public landing page from `/app`; Codex moved the existing calculator behavior into a responsive dashboard with summary cards and a compact table/editor. Lint, typecheck, production build, and HTTP checks for both routes passed; the new table/editor flow still needs Lakshit's browser verification. No customer information, quotes, usage figures, or interview insights were used as product data.
 
+At Day 3 close, Lakshit said parts of the calculation implementation remain difficult to understand and wants to improve his understanding. Day 4 should begin with manual testing of the restructured dashboard and a practical walkthrough where needed. No TokenPilot runtime intake prompt has been created.
+
 ## Day 2 chat transition
 
 On 2026-12-23, Lakshit asked to move to a new chat immediately after requesting project-state recovery. No Day 2 product prompt or feature implementation occurred in that transition. The Day 1 AI-written calculator remains unreviewed and manually untested by Lakshit.

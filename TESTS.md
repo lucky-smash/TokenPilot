@@ -6,4 +6,8 @@ No tests exist yet. The assignment requires at least eight, including five cost-
 
 ## Current checks
 
-Verified on 2026-12-23: `npm run lint`, `npm run typecheck`, and `npm run build` all passed. An earlier typecheck/build exposed literal inference for the editable price state; annotating it as `number` fixed it. Lakshit has viewed the calculator in the browser, but the planned reset/zero/doubled-volume manual checks are incomplete. An earlier HTTP smoke check returned 200. `npm audit` previously reported zero vulnerabilities after the PostCSS override. No automated assignment tests exist yet.
+Verified on 2026-12-23: `npm run lint`, `npm run typecheck`, and `npm run build` all passed. An earlier typecheck/build exposed literal inference for the editable price state; annotating it as `number` fixed it. `npm audit` previously reported zero vulnerabilities after the PostCSS override.
+
+Verified on 2026-12-24 after multi-workload and dashboard changes: `npm run lint`, `npm run typecheck`, and `npm run build` all passed; both `/` and `/app` returned HTTP 200. Lakshit manually verified the original single-workload baseline/rate/zero/reset calculations and multi-row add/edit/remove/last-row/reset totals before the dashboard UI restructure. Manual testing of the redesigned dashboard's table/editor and responsive layout remains pending.
+
+No automated assignment tests exist yet. The assignment still requires at least eight automated tests, including cost-engine and LLM-output validation coverage.
