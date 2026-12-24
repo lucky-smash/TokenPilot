@@ -30,7 +30,7 @@ Entries must reflect actual work and owner-provided hours. Do not fill in person
 
 **Hours worked:** Not recorded
 
-**Shipped today:** Not recorded
+**Shipped today:** Continued the calculator walkthrough and manually verified the original single-workload behavior in the browser. Lakshit observed the expected $100/month baseline, $200/month after doubling requests, $0/month at zero requests, $150/month after changing the output rate, and $100/month after reset. Implemented approved multi-workload rows with per-row inputs/rates and an aggregate estimate; Lakshit confirmed the expected $100/$200/$300/$100 totals, last-row protection, and reset in the browser. Then separated the public landing page at `/` from the `/app` dashboard, added monthly/annualized/workload summary cards, and moved workload management into a compact table with an add/edit form. Lint, typecheck, production build, and HTTP 200 checks for both routes passed. Manual checks of the restructured table/editor are pending. Initiated customer discovery by contacting three former SolutionBowl colleagues individually via WhatsApp: one asked to connect on Dec 25 (time not confirmed), one said he was busy and would reply soon, and one has not responded yet. There are 2 responses and 0 completed qualifying interviews. No customer usage, spend, or product insight has been established.
 
 **Learned:** Not recorded
 

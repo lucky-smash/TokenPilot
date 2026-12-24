@@ -2,16 +2,18 @@
 
 ## Current setup
 
-Next.js App Router, React, TypeScript, Tailwind CSS, and ESLint. `src/app/page.tsx` is a Server Component for the homepage and imports `src/app/workload-calculator.tsx`, a Client Component because it uses React state for editable inputs. There are no external services yet.
+Next.js App Router, React, TypeScript, Tailwind CSS, and ESLint. `src/app/page.tsx` is the public landing page. `src/app/app/page.tsx` renders the dashboard shell and imports `src/app/workload-calculator.tsx`, a Client Component because it uses React state for editable workload inputs. There are no external services yet.
 
 ## System diagram
 
 ```text
-Visitor → Server Component (`page.tsx`) → Client Component (`workload-calculator.tsx`)
-                                            ↓ current inputs + price preset
-                                    deterministic `calculateWorkloadCost`
-                                            ↓
-                                       live estimate
+Public visitor → `/` landing page → `/app` dashboard
+                                    ↓ Client Component workload manager
+                                    workload array in React state
+                                    ↓ calculate each row with
+                                    `calculateWorkloadCost`
+                                    ↓ sum row token/cost estimates
+                                    monthly and annualized summaries
 ```
 
 ## Planned data flow

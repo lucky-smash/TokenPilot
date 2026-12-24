@@ -1,61 +1,80 @@
-import WorkloadCalculator from "./workload-calculator";
+import Link from "next/link";
 
 const steps = [
-  ["01", "Map your workload", "Describe the models, request volume, and work each one handles."],
-  ["02", "See the real cost", "Get a clear monthly baseline with the assumptions shown."],
-  ["03", "Find room to save", "Compare practical changes while keeping your quality needs in view."],
+  { number: "01", title: "Describe your usage", text: "Add request volume and average input and output tokens for each workload." },
+  { number: "02", title: "Set the token rates", text: "Use a published preset as a starting point or enter your own rates." },
+  { number: "03", title: "Review the estimate", text: "See the monthly baseline and the assumptions behind it." },
 ];
 
 export default function Home() {
   return (
-    <main>
-      <nav className="topbar" aria-label="Main navigation">
-        <a className="brand" href="#top" aria-label="TokenPilot home">
+    <main className="landing-page" id="top">
+      <header className="landing-header">
+        <Link className="brand" href="/" aria-label="TokenPilot home">
           <span className="brand-mark" aria-hidden="true">T</span>
           <span>TokenPilot</span>
-        </a>
-        <span className="nav-note">LLM spend, made understandable</span>
-        <a className="nav-link" href="#calculator">Explore the calculator <span aria-hidden="true">↗</span></a>
-      </nav>
+        </Link>
+        <nav className="landing-nav" aria-label="Main navigation">
+          <a href="#how-it-works">How it works</a>
+          <Link className="button button-small button-dark" href="/app">Open cost planner <span aria-hidden="true">↗</span></Link>
+        </nav>
+      </header>
 
-      <section className="hero" id="top">
-        <div className="hero-copy">
-          <p className="eyebrow"><span className="status-dot" /> A clearer view of your AI bill</p>
-          <h1>Make every token<br /><span>work smarter.</span></h1>
-          <p className="hero-description">
-            Find where your LLM spend goes and explore ways to bring it down without losing sight of quality.
+      <section className="landing-hero">
+        <div className="landing-hero-copy">
+          <p className="eyebrow"><span className="status-dot" /> LLM cost planning</p>
+          <h1>Know what your token usage may cost.</h1>
+          <p className="landing-lede">
+            Build a clear monthly baseline from your request volume, token usage, and model rates. Every assumption stays visible and editable.
           </p>
-          <a className="primary-button" href="#calculator">Estimate your LLM costs <span aria-hidden="true">→</span></a>
-          <p className="hero-footnote">Free to explore · No account required</p>
+          <div className="landing-actions">
+            <Link className="button button-dark" href="/app">Open the cost planner <span aria-hidden="true">→</span></Link>
+            <a className="text-link" href="#how-it-works">See how it works</a>
+          </div>
+          <p className="landing-note">Free to explore · No account required</p>
         </div>
 
-        <div className="preview" aria-label="Preview of a future cost report">
-          <div className="preview-top">
-            <div><span className="preview-label">WORKLOAD SNAPSHOT</span><p>Monthly overview</p></div>
-            <span className="preview-chip">Preview</span>
+        <div className="landing-preview" aria-label="How a cost estimate is formed">
+          <div className="preview-heading">
+            <div><span className="subtle-label">COST PLANNING WORKSPACE</span><h2>From usage to baseline</h2></div>
+            <span className="preview-status"><span className="status-dot" /> Manual inputs</span>
           </div>
-          <div className="preview-number"><span>Current estimated spend</span><strong>—</strong><small>Connect a workload to see your estimate</small></div>
-          <div className="preview-chart" aria-hidden="true">
-            <div className="chart-grid"><span /><span /><span /><span /></div>
-            <svg viewBox="0 0 440 130" role="img" aria-label="Illustrative empty cost chart">
-              <path className="chart-fill" d="M4 110 C42 100 48 70 86 77 S130 102 163 67 S214 80 245 47 S288 75 319 37 S365 58 436 12 L436 130 L4 130Z" />
-              <path d="M4 110 C42 100 48 70 86 77 S130 102 163 67 S214 80 245 47 S288 75 319 37 S365 58 436 12" />
-            </svg>
+          <div className="preview-flow">
+            <div><span className="flow-index">01</span><strong>Monthly requests</strong><small>How often the model is called</small></div>
+            <span className="flow-arrow" aria-hidden="true">↓</span>
+            <div><span className="flow-index">02</span><strong>Tokens per request</strong><small>Input context and generated output</small></div>
+            <span className="flow-arrow" aria-hidden="true">↓</span>
+            <div><span className="flow-index">03</span><strong>Published or custom rates</strong><small>Separate prices for input and output</small></div>
           </div>
-          <div className="preview-legend"><span><i className="legend-current" /> Current</span><span><i className="legend-optimized" /> Optimized</span></div>
-          <div className="preview-note"><span className="sparkle">✳</span><span>Your report will show estimates with the assumptions behind them.</span></div>
+          <p className="preview-disclaimer">A baseline estimate is not a savings forecast. Results depend on the values you enter.</p>
         </div>
       </section>
 
-      <section className="how-section" aria-labelledby="how-heading">
-        <div className="section-heading"><p className="eyebrow">A practical starting point</p><h2 id="how-heading">Understand the spend.<br />Choose what to improve.</h2></div>
-        <div className="steps">{steps.map(([number, title, description]) => <article className="step" key={number}>
-          <span className="step-number">{number}</span><h3>{title}</h3><p>{description}</p>
-        </article>)}</div>
+      <section className="how-section" id="how-it-works" aria-labelledby="how-heading">
+        <div className="section-heading">
+          <p className="eyebrow">A practical starting point</p>
+          <h2 id="how-heading">Make usage and cost easier to reason about.</h2>
+        </div>
+        <div className="steps">
+          {steps.map((step) => (
+            <article className="step" key={step.number}>
+              <span className="step-number">{step.number}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </article>
+          ))}
+        </div>
       </section>
 
-      <WorkloadCalculator />
-      <footer><a className="brand" href="#top"><span className="brand-mark" aria-hidden="true">T</span><span>TokenPilot</span></a><span>Clear estimates. Better decisions.</span></footer>
+      <section className="landing-cta">
+        <div><p className="eyebrow">Start with your workload</p><h2>Get a transparent cost baseline.</h2></div>
+        <Link className="button button-dark" href="/app">Open cost planner <span aria-hidden="true">→</span></Link>
+      </section>
+
+      <footer className="landing-footer">
+        <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">T</span><span>TokenPilot</span></Link>
+        <span>Estimates based on your inputs and selected token rates.</span>
+      </footer>
     </main>
   );
 }

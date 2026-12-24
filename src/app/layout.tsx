@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TokenPilot — Make every token work smarter",
-  description: "Understand your LLM API spend and explore practical ways to optimize it without losing sight of quality.",
+  title: "TokenPilot — LLM cost planning",
+  description: "Estimate token costs from your request volume, token usage, and selected model rates.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
