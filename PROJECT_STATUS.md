@@ -7,7 +7,7 @@
 
 ## Current progress
 
-Day 3 closed at 1.5 actual hours. Day 4 closed at 0.75 actual hours and consisted primarily of customer discovery, dashboard manual verification, and review of the proposed pricing/optimization direction. No new product functionality was implemented. Day 4 learning/challenge reflection is pending Lakshit's input and is labeled pending in `BUILD_LOG.md`.
+Day 3 closed at 1.5 actual hours. Day 4 closed at 0.75 actual hours and consisted primarily of customer discovery, dashboard manual verification, and review of the proposed pricing/optimization direction. No new product functionality was implemented. Lakshit's learning and challenge reflection is recorded in `BUILD_LOG.md`.
 
 The public landing page is at `/`, and the application dashboard is at `/app`. The dashboard has active Overview and Workloads navigation, monthly and annualized baseline summary cards, and a compact workload table with an add/edit form. Unimplemented model comparisons, optimization recommendations, and reports are hidden. Lint, typecheck, production build, and HTTP 200 checks for both routes passed on Dec 24. On Dec 25, Lakshit reported that every item in the consolidated manual dashboard checklist passed, including baseline, add/edit/cancel/remove/last-row/reset behavior, and mobile usability.
 
@@ -57,4 +57,4 @@ Pre-dashboard tests, reported by Lakshit: original single-row baseline $100/mont
 
 ## Git handover
 
-At session start, `main` was at `e2eda36604050d8b3b78d2c48b8086cb6f1f292d` (`docs: finalize day 3 build log and session handover`, dated 2026-12-24), with five documentation files modified and no application-code changes. The Day 4 documentation checkpoint is being prepared locally; verify the final commit date, distinct commit days, and upstream state after the requested push. No product implementation was performed on Day 4.
+The Day 4 documentation checkpoint `804b8db` (`docs: record day 4 customer discovery and project checkpoint`) was pushed to `origin/main` on 2026-12-25. It records customer discovery, dashboard manual verification, and no new product functionality. A follow-up documentation commit records Lakshit's Day 4 reflection. Four distinct commit days are recorded through Dec 25; one more is needed for the assignment's five-day requirement. No product implementation was performed on Day 4.
