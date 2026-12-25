@@ -1,21 +1,23 @@
 # Customer Conversations
 
-## Customer Outreach Tracker — 2026-12-24
+## Customer Outreach Tracker — updated 2026-12-25
 
-Three former SolutionBowl colleagues were contacted individually through WhatsApp to request customer-discovery conversations. The intended topics are real-world LLM API usage and spend, model selection, cost-optimization challenges, and potential business requirements for TokenPilot. No qualifying interview has been completed, and no customer usage data or product insight is claimed.
+Three former SolutionBowl colleagues were contacted individually through WhatsApp for customer discovery about real-world LLM API usage, expenditure, model selection, cost-optimization challenges, and business requirements. Contact labels are anonymous to keep this public repository free of unnecessary personal information. Original WhatsApp screenshots and private conversations remain outside the repository.
 
-To keep this public repository free of personal information and private conversation content, contacts are identified here by role/anonymous label. Original WhatsApp evidence is retained privately by Lakshit and is not included in the repository.
-
-| Contact (public-safe label) | Role | Outreach (IST) | Response status | Next step |
+| Contact (public-safe label) | Role | Outreach | Latest status | Next step |
 |---|---|---|---|---|
-| Contact A | CTO | Dec 24, 2026, 6:32 PM | Replied at 7:43 PM; requested connecting on Dec 25. Lakshit agreed to connect at his convenience. Exact time is not confirmed. | Confirm a suitable time and conduct a 10–15 minute qualifying interview. |
-| Contact B | Former colleague; AI engineering experience | Dec 24, 2026 (time not recorded) | Replied at 7:03 PM that he was busy and would get back soon. | Wait for a reply, then arrange an interview if available. |
-| Contact C | COO | Dec 24, 2026, 6:33 PM | Direct response pending. | Follow up respectfully if no response. |
+| Contact A | CTO, SolutionBowl | Dec 24, 2026, 6:32 PM IST | Replied Dec 24 at 7:43 PM and requested a connection on Dec 25. On Dec 25 Lakshit personally conducted a genuine 10-minute technical discussion and received guidance about selecting models based on project requirements. The CTO agreed to answer questions sent through WhatsApp; detailed answers are pending. | Wait for written answers; record only what is actually provided. |
+| Contact B | Former SolutionBowl colleague with AI engineering experience | Dec 24, 2026 (outreach time not recorded) | Replied Dec 24 at 7:03 PM that he was busy and would get back soon. Lakshit shared five concise developer-oriented questions for him to answer when convenient. Answers are pending. | Wait for answers; follow up respectfully if appropriate. |
+| Contact C | COO, SolutionBowl | Dec 24, 2026, 6:33 PM IST | Replied positively and requested the questions. Lakshit shared five business-oriented customer-discovery questions. Answers are pending. | Wait for answers and record actual responses. |
 
-**Current metrics:** 3 people contacted; 2 responses received; 0/3 completed qualifying customer interviews.
+**Current metrics (Dec 25):** 3 people contacted; 3 responses received; 1 genuine 10-minute technical discussion; 0/3 fully documented qualifying customer interviews.
 
-## Completed customer conversations
+### Discussion context and evidence limits
 
-None yet. The assignment requires three genuine 10–15 minute conversations with people who pay for LLM APIs. Record only verified roles, approximate spend where voluntarily shared, genuine notes/quotes, surprises, and resulting product changes. Never fabricate them.
+Lakshit reports that Contact A gave technical guidance about model selection based on project requirements. No direct quote or more detailed mechanism is recorded. The discussion is genuine, but it is not counted as a fully documented qualifying interview; detailed written answers remain pending.
 
-Preparation: `docs/CUSTOMER_DISCOVERY_STARTER.md` contains an interview guide. It is not evidence that a conversation occurred. Do not add raw screenshots, identifying information, or private conversation content to this public repository; add sanitized evidence only with appropriate permission.
+Lakshit describes SolutionBowl as an established IT services and AI solutions company operating for approximately 10 years, with an estimated technical team of 60–70 people. These are Lakshit's estimates and have not been independently verified or confirmed by the company.
+
+No customer expenditure figures, API usage numbers, direct quotes, or product changes have been established. The 10-minute discussion is recorded as a genuine discussion but is not counted as a fully documented qualifying interview. The assignment requires three genuine 10–15 minute conversations with people who pay for LLM APIs.
+
+Private WhatsApp screenshots are retained privately and are not included here. Add sanitized evidence only with appropriate permission. `docs/CUSTOMER_DISCOVERY_STARTER.md` is an interview guide, not evidence of completed conversations.

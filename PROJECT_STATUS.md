@@ -1,62 +1,60 @@
 # Project Status — Read This First Next Session
 
-**Last updated:** 2026-12-24
-
-**Development day just closed:** Day 3 — 2026-12-24 (1.5 actual hours)
-**Next development day:** Day 4 — 2026-12-25
+**Last updated:** 2026-12-25
+**Development day just closed:** Day 4 — 2026-12-25 (0.75 actual hours)
+**Next development day:** Day 5 — 2026-12-26
 **Assignment deadline:** release date + 6 days at 11:59 PM IST. The PDF omits the release date; verify it from the original assignment communication.
 
-## Day 3 closeout
+## Current progress
 
-Lakshit continued learning the deterministic calculator, manually checked the original single-workload math, and verified multi-workload totals before the UI restructure. He reports that parts of the calculation implementation remain difficult to understand; do not treat generated code as understood merely because it works. His genuine learning, challenge, and 1.5 hours are in Day 3 of `BUILD_LOG.md`.
+Day 3 closed at 1.5 actual hours. Day 4 closed at 0.75 actual hours and consisted primarily of customer discovery, dashboard manual verification, and review of the proposed pricing/optimization direction. No new product functionality was implemented. Day 4 learning/challenge reflection is pending Lakshit's input and is labeled pending in `BUILD_LOG.md`.
 
-The public landing page is now at `/`; the application dashboard is at `/app`. The dashboard has Overview and Workloads navigation, monthly and annualized cost cards, and a compact workload table with add/edit/remove controls. Unimplemented comparisons, recommendations, and reports are hidden. Lint, typecheck, production build, and HTTP 200 checks for both routes passed. **The redesigned dashboard table/editor and responsive layout have not yet been manually verified.**
+The public landing page is at `/`, and the application dashboard is at `/app`. The dashboard has active Overview and Workloads navigation, monthly and annualized baseline summary cards, and a compact workload table with an add/edit form. Unimplemented model comparisons, optimization recommendations, and reports are hidden. Lint, typecheck, production build, and HTTP 200 checks for both routes passed on Dec 24. On Dec 25, Lakshit reported that every item in the consolidated manual dashboard checklist passed, including baseline, add/edit/cancel/remove/last-row/reset behavior, and mobile usability.
 
-Customer discovery began on 2026-12-24: three former SolutionBowl colleagues were contacted individually, two responded, and **0/3 qualifying interviews are complete**. One asked to connect on Dec 25; the exact time is unconfirmed. One said he was busy and would get back soon. One response is pending. The privacy-safe tracker is `CUSTOMER_CONVERSATIONS.md`; private screenshots and identifying details are excluded.
+The single-workload cost formula and browser calculations were manually reviewed; pre-dashboard multi-workload add/edit/remove/aggregate/reset behavior was also manually checked. These checks do not verify the current dashboard editor.
 
-## Start Day 4 here
+## Customer discovery — 2026-12-25 update
 
-1. Read `AGENTS.md`, this file, `REQUIREMENTS.md`, `BUILD_LOG.md`, `ARCHITECTURE.md`, `TESTS.md`, the relevant `PROMPTS.md` entry, and recent Git history/status.
-2. First guide the dashboard manual checks below, one at a time, and record Lakshit's actual observations.
-3. Check whether Jattin Sir is available to connect; no meeting time is confirmed. Continue genuine outreach and keep completed interviews at 0/3 until qualifying conversations happen.
-4. Then explain the calculator state and formula again where needed. Propose pricing catalogue and core optimization work with concept/data-flow/file explanations and wait for explicit approval before meaningful app changes.
-5. Do not ask for Day 4 hours or final reflections until Lakshit explicitly says he is closing that development day.
+Three former SolutionBowl colleagues were contacted; all three have responded. Lakshit personally held one genuine 10-minute technical discussion with the CTO, who agreed to answer WhatsApp questions; detailed written answers are pending. Lakshit recalls a comment about model choice depending on project requirements and an intermediate model, but does not recall the mechanism. This recollection is not a confirmed finding or quote. The COO requested and received five business-oriented questions. The former AI engineering colleague received five concise developer-oriented questions after saying he was busy. Their answers are pending. Current count: **3 contacted, 3 responses, 1 discussion, 0/3 fully documented qualifying interviews**. See the anonymous tracker in `CUSTOMER_CONVERSATIONS.md`; private screenshots remain outside the repository.
 
-## Dashboard manual checks pending
+Lakshit estimates that SolutionBowl has operated for about 10 years and has 60–70 technical staff. This is his unverified estimate, not an independently confirmed company fact.
 
-- At `/`, confirm the public landing page is separate and its CTA opens `/app`.
-- At `/app`, confirm one synthetic workload shows $100/month, $1,200 annualized, and one workload.
-- Add a workload, save it, and check the row count and combined monthly/annual totals.
-- Edit a row and save; confirm only that row changes and the totals recalculate.
-- Start an edit and cancel; confirm existing values/totals remain unchanged.
-- Remove a row and verify totals; verify Remove is disabled for the last remaining row.
-- Change the output rate to $10/M on the default 10,000-request workload and expect $150/month; reset and expect one synthetic row at $100/month.
-- Check that the sidebar, summary cards, workload table, and editor remain usable at mobile width.
+## Exact next task
 
-Previous checks on the pre-dashboard calculator were owner-confirmed: baseline $100/month; doubled request count $200/month; zero requests $0/month; output rate changed to $10/M yields $150/month; reset returns $100/month. Pre-redesign multiple-workload checks confirmed $100 for one row, $200 after adding a default row, $300 after setting the second row to 20,000 requests, $100 after removing it, last-row protection, and reset to $100. These do not replace checking the redesigned editor.
+Resume the pricing-catalogue and optimization-engine proposal. Lakshit reviewed the direction but has not explicitly approved implementation. Confirm any requested changes and obtain explicit approval before application-code edits. After approval, implement the sourced catalogue, deterministic engine, no-double-counting savings ledger, and automated tests, recording only verified results.
 
-## AI-assisted code and remaining limitations
+## Dashboard verification checklist — passed per Lakshit, 2026-12-25
 
-- `src/lib/cost.ts`: `safeNonNegative` and `calculateWorkloadCost` calculate deterministic input/output baseline costs. Lakshit has walked through the function and checked results, but says he still wants to improve his understanding of the implementation.
-- `src/data/pricing.ts`: one sourced editable starting preset. A multi-provider pricing catalogue is not implemented.
-- `src/app/workload-calculator.tsx`: array of workload objects, per-row calculation, aggregate summaries, and the new table/editor. Multi-row behavior was verified before the restructure; the table/editor is pending manual verification.
-- `src/app/page.tsx`: public landing page. `src/app/app/page.tsx`: dashboard shell. `src/app/globals.css`: responsive styling.
-- Workload state is in browser memory and resets on reload. No persistence, model catalogue, task/quality fields, optimization recommendations, caching/batching/routing logic, saved reports, or customer account flow exists.
-- No implementation is currently interrupted midway. The work is committed; the next incomplete item is manual verification of the redesigned dashboard.
+- `/` remains a separate public landing page, and its CTA opens `/app`.
+- `/app` starts with one synthetic workload, **$100/month**, and **$1,200 annualized**.
+- Add a default workload and save; verify row count and combined totals.
+- Edit one row and save; verify only that row changed and totals recalculate.
+- Cancel an edit and verify saved values/totals stay unchanged.
+- Remove a row and verify totals; the final row cannot be removed.
+- Set the default workload's output rate to $10/M and expect $150/month; reset to one synthetic row at $100/month.
+- At mobile width, verify navigation, summary cards, table, and editor are usable.
 
-## Customer discovery status
+Pre-dashboard tests, reported by Lakshit: original single-row baseline $100/month, doubled request count $200/month, zero requests $0/month, changed output price $150/month, and reset $100/month. Multi-row tests before redesign: $100 for one row, $200 after adding a default row, $300 after setting the second row to 20,000 requests, $100 after removing it, last-row protection, and reset to $100.
 
-See `CUSTOMER_CONVERSATIONS.md`. Current count is 3 contacted, 2 responses, 0/3 completed qualifying interviews. No customer usage, expenditure, quotes, or product insights have been established.
+## Implementation status and AI-assisted code to review
+
+- `src/lib/cost.ts`: `safeNonNegative` and `calculateWorkloadCost` provide deterministic input/output baseline cost calculations. Lakshit has walked through the function and compared results but says parts of the implementation remain difficult to understand; continue mentoring rather than assuming mastery.
+- `src/data/pricing.ts`: one editable OpenAI `gpt-6.1-terra` Standard short-context preset, input $1/M and output $5/M, checked 2026-12-22. No multi-provider pricing catalogue exists.
+- `src/app/workload-calculator.tsx`: AI-assisted workload array, per-row estimates, total aggregation, and redesigned table/editor. Lakshit reports that the current editor actions passed the consolidated manual checklist on Dec 25.
+- `src/app/page.tsx`, `src/app/app/page.tsx`, and `src/app/globals.css`: AI-assisted public landing page/dashboard shell/responsive styles. Routes responded with HTTP 200 on Dec 24; Lakshit reports that the mobile layout passed manual review on Dec 25.
+- Workload state exists only in browser memory and resets on reload. No persistence, model-selection catalogue, task/quality fields, optimization levers/recommendations, AI intake, schema validation, LLM endpoint, rate limit, report storage/sharing, or automated assignment tests are implemented.
+- No implementation was interrupted midway. The current incomplete work is verification and understanding of the redesigned dashboard editor.
 
 ## Assignment requirements snapshot
 
-- MVP-1: partial. Multiple manual workload rows exist; model catalogue, task/quality fields, persistence, and dashboard interaction verification remain.
-- MVP-2: not implemented.
-- MVP-3: partial. Deterministic baseline token cost only; optimization levers/recommendations are not implemented.
+- MVP-1: partial — multiple workload rows and request/token/rate inputs exist and the redesigned dashboard checklist passed manual review; provider catalogue, task/quality fields, and persistence are missing.
+- MVP-2: not implemented — no LLM intake, validation, fallback, or product prompt.
+- MVP-3: partial — deterministic baseline token cost only; optimization engine and recommendations are not implemented.
 - MVP-4–6: not implemented.
-- Required assignment documentation exists but is not a complete submission. Automated assignment tests, CI, deployment, Lighthouse, evidence screenshots/video, GTM, unit economics, model tiers, and final deliverables remain.
-- Git needs meaningful commits spanning at least five distinct days in the six-day assignment window; current history spans Dec 22, 23, and 24. Verify the release date/deadline because it is absent from the PDF.
+- Customer interviews: 0/3 fully documented qualifying interviews. One 10-minute discussion happened; written answers are pending.
+- Assignment automated tests, CI, deployment, Lighthouse, final evidence, GTM, unit economics, model tiers, and final submission remain pending.
+- Git commits currently span Dec 22, Dec 23, and Dec 24; the assignment asks for at least five distinct commit days within six days. The exact assignment release/deadline date remains unverified.
 
 ## Git handover
 
-Day 3's application checkpoint was committed and pushed as `276307d41c6b7682b2454a375190368899fc7a90` on 2026-12-24. This closeout adds only documentation; verify its new commit and remote synchronization after the requested push. Do not backdate.
+At session start, `main` was at `e2eda36604050d8b3b78d2c48b8086cb6f1f292d` (`docs: finalize day 3 build log and session handover`, dated 2026-12-24), with five documentation files modified and no application-code changes. The Day 4 documentation checkpoint is being prepared locally; verify the final commit date, distinct commit days, and upstream state after the requested push. No product implementation was performed on Day 4.
