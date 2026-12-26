@@ -1,13 +1,13 @@
 # Project Status — Read This First Next Session
 
 **Last updated:** 2026-12-26
-**Current development day:** Day 5 — 2026-12-26 (hours/reflection not finalized)
+**Current development day:** Day 5 — 2026-12-26 (3 owner-reported hours; reflection recorded)
 **Next development day:** Day 6 — 2026-12-27
 **Assignment deadline:** release date + 6 days at 11:59 PM IST. The PDF omits the release date; verify it from the original assignment communication.
 
 ## Current progress
 
-Day 4 closed at 0.75 actual hours and consisted primarily of customer discovery, dashboard manual verification, and review of the proposed pricing/optimization direction. No new product functionality was implemented. Day 5 implemented the sourced model catalogue, local workload form state, deterministic optimization calculation, dashboard result summaries, and 11 automated engine/persistence tests. Day 5 hours and personal reflection have not been provided and remain unrecorded.
+Day 4 closed at 0.75 actual hours and consisted primarily of customer discovery, dashboard manual verification, and review of the proposed pricing/optimization direction. No new product functionality was implemented. Day 5 implemented the sourced model catalogue, local workload form state, deterministic optimization calculation, dashboard result summaries, and 11 automated engine/persistence tests. Lakshit reported 3 Day 5 working hours and supplied his reflection, now recorded in `BUILD_LOG.md`.
 
 The public landing page is at `/`, and the application dashboard is at `/app`. The dashboard retains its layout and now includes model, task, quality, volume, prefix-cache, batch, and route-share fields; localStorage persistence; model alternatives; savings by lever; and provider/Meterline scenario totals. On Day 5, lint, typecheck, all 11 automated tests, and the production build passed. Lakshit has now manually checked baseline, request scaling, zero requests, routing, caching, batch, refresh persistence, negative-input validation, and reset behavior. Detailed outcomes are in `TESTS.md`. The manual checks verify observed app behavior, not external price accuracy or model quality.
 

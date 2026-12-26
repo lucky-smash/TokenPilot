@@ -52,15 +52,15 @@ Entries must reflect actual work and owner-provided hours. Do not fill in person
 
 ## Day 5 — 2026-12-26
 
-**Hours worked:** Not recorded
+**Hours worked:** 3
 
-**Shipped today:** Implemented a 19-entry public pricing catalogue across six providers with source URLs and a 2026-12-26 check date; documented model task-fit tiers and judgment; added deterministic monthly/annual optimization, provider caching/batch handling, disjoint route/model cohorts, and the assignment-only Meterline 20% scenario; added browser-local workload persistence and dashboard summaries; added 11 automated engine and persisted-input validation tests. Lint, typecheck, all 11 tests, and production build passed. Lakshit then manually tested baseline, doubled requests, zero requests, disabled routing, 50% caching, 100% batch eligibility, refresh persistence, negative-input validation, and reset-example behavior; exact reported figures and evidence status are in `TESTS.md`. During batch testing he initially left routing enabled, corrected the input, and retested; no software defect was identified. One relevant batch screenshot was found and added; six other reported screenshot files were not located. DeepSeek has only two verified current direct API model IDs; its third tier remains unavailable.
+**Shipped today:** Implemented the sourced provider catalogue, documented task-fit tiers, deterministic cost optimization, browser-local workload persistence and dashboard results, and automated tests. Lint, typecheck, all 11 tests, production build, and the reported manual workload scenarios passed. Detailed manual results and screenshot availability are recorded in `TESTS.md`. One relevant batch screenshot was found; six other reported screenshot files were not located. DeepSeek has only two verified current direct API model IDs, so its third tier remains unavailable. AI assisted development guidance, testing instructions, and documentation; Lakshit personally changed workload inputs, ran manual scenarios, reviewed results, and checked calculations with guidance.
 
-**Learned:** Not recorded
+**Learned:** Lakshit learned how model routing, prompt caching, and batch processing affect LLM API costs; how to test individual optimization features by changing inputs and checking savings; the difference between manual and automated testing; and why edge cases such as zero requests and disabled levers matter. He is becoming more comfortable validating application behavior instead of relying entirely on AI-generated code, while recognizing that he still needs to improve independent debugging and understanding of the calculations.
 
-**Stuck on:** Not recorded
+**Stuck on:** During batch testing, Lakshit initially forgot to set the routing percentage to zero. He corrected the input and repeated the test to isolate batch savings. Improving independent debugging and understanding of the underlying calculation logic remains a challenge.
 
-**Tomorrow:** Not recorded
+**Tomorrow:** Implement AI-powered intake and complete the remaining mandatory assignment requirements.
 
 ## Day 6 — 2026-12-27
 
