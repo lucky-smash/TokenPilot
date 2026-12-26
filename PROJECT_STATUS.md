@@ -9,9 +9,11 @@
 
 Day 4 closed at 0.75 actual hours and consisted primarily of customer discovery, dashboard manual verification, and review of the proposed pricing/optimization direction. No new product functionality was implemented. Day 5 implemented the sourced model catalogue, local workload form state, deterministic optimization calculation, dashboard result summaries, and 11 automated engine/persistence tests. Day 5 hours and personal reflection have not been provided and remain unrecorded.
 
-The public landing page is at `/`, and the application dashboard is at `/app`. The dashboard retains its layout and now includes model, task, quality, volume, prefix-cache, batch, and route-share fields; localStorage persistence; model alternatives; savings by lever; and provider/Meterline scenario totals. On Day 5, lint, typecheck, all 11 automated tests, and the production build passed. On Dec 25, Lakshit reported that the prior dashboard checklist passed. Day 5 browser checks of new optimization fields and persistence are still pending.
+The public landing page is at `/`, and the application dashboard is at `/app`. The dashboard retains its layout and now includes model, task, quality, volume, prefix-cache, batch, and route-share fields; localStorage persistence; model alternatives; savings by lever; and provider/Meterline scenario totals. On Day 5, lint, typecheck, all 11 automated tests, and the production build passed. Lakshit has now manually checked baseline, request scaling, zero requests, routing, caching, batch, refresh persistence, negative-input validation, and reset behavior. Detailed outcomes are in `TESTS.md`. The manual checks verify observed app behavior, not external price accuracy or model quality.
 
-The single-workload cost formula and browser calculations were manually reviewed; pre-dashboard multi-workload add/edit/remove/aggregate/reset behavior was also manually checked. These checks do not verify the current dashboard editor.
+One relevant screenshot for the 100% batch case was found in Desktop and copied/cropped to `docs/screenshots/manual-testing/batch-100-percent.png`. Six other screenshots reported for the Day 5 scenarios were not located in Desktop or Downloads; two additional checks were confirmed directly by Lakshit without screenshots. No unrelated screenshot was copied.
+
+The single-workload formula, pre-dashboard multi-workload behavior, and Day 5 dashboard workload/optimization behavior have now been manually checked. The latest Day 5 result details and screenshot availability are recorded in `TESTS.md`.
 
 ## Customer discovery — 2026-12-25 update
 
@@ -21,7 +23,9 @@ Lakshit estimates that SolutionBowl has operated for about 10 years and has 60�
 
 ## Exact next task
 
-Manually verify that workload edits survive reload and check representative cache/batch/routing scenarios in `/app`; then review the output, explain the cost engine, and complete the remaining submission requirements before the deadline. The Day 5 checkpoint is local; no push is authorized.
+Prioritize remaining submission documents, customer discovery, CI, deployment, and Lighthouse evidence before the deadline. AI intake is explicitly deferred in the current session. Day 5 manual calculator verification is complete per Lakshit; screenshot evidence is only partly available locally. The Day 5 code checkpoint is local; no push was authorized in that session.
+
+Historical debugging incidents and evidence limits are documented in `DEBUGGING_LOG.md`. It distinguishes application type errors and test expectation mistakes from setup/network permission issues, and records where original command transcripts were not retained.
 
 ## Dashboard verification checklist — passed per Lakshit, 2026-12-25
 
@@ -42,22 +46,22 @@ Pre-dashboard tests, reported by Lakshit: original single-row baseline $100/mont
 - `src/data/pricing.ts`: 19 current priced entries for six providers, task score vectors, cache/batch fields, and source/date metadata. DeepSeek has two verified distinct direct API model IDs; its third tier is explicitly unsupported.
 - `src/lib/optimization.ts`: deterministic current/annual cost, quality-qualified alternatives, disjoint route/downgrade cohorts, separate cache/batch cohorts, and a final fictional Meterline 20% estimate. Cache write/refresh and Google explicit cache storage fees are excluded because retention/write frequency inputs are absent.
 - `src/lib/workload.ts`: typed workload shape and defensive localStorage parsing. Workloads persist in this browser only; there is no account or backend.
-- `src/app/workload-calculator.tsx`: AI-assisted form editor and result display. New Day 5 fields, optimization output, localStorage reload flow, and mobile behavior have not yet been manually checked by Lakshit.
+- `src/app/workload-calculator.tsx`: AI-assisted form editor and result display. Lakshit reported passing Day 5 checks for cost scenarios, persistence, negative-input validation, and reset. The saved screenshot covers the 100% batch case. Mobile behavior for the new editor is not included in the latest Day 5 manual results.
 - `MODEL_TIERS.md` documents provider-backed placements and where engineering judgment was used. Scores are planning tiers, not benchmark results.
 - `src/app/page.tsx`, `src/app/app/page.tsx`, and `src/app/globals.css`: AI-assisted public landing page/dashboard shell/responsive styles. Routes responded with HTTP 200 on Dec 24; Lakshit reports that the mobile layout passed manual review on Dec 25.
 - AI intake, AI-output schema, LLM endpoint, rate limit, report storage/sharing, lead capture, chart, and deployment are not implemented. Local workload persistence and deterministic cost/persistence tests are implemented.
-- No implementation was interrupted midway. The current incomplete work is verification and understanding of the redesigned dashboard editor.
+- No implementation was interrupted midway. The new editor's reported functional checks passed; its behavior still warrants Lakshit's code walkthrough and the submitted screenshot coverage is incomplete.
 
 ## Assignment requirements snapshot
 
-- MVP-1: partial — 19 models across six providers, required input fields, multi-workload forms, and local persistence are implemented. DeepSeek has only two sourced direct models; new browser behavior remains unverified.
+- MVP-1: partial — 19 models across six providers, required input fields, multi-workload forms, and local persistence are implemented and the reported manual workload scenarios passed. DeepSeek has only two sourced direct models; its third tier is unavailable.
 - MVP-2: not implemented — no LLM intake, validation, fallback, or product prompt.
-- MVP-3: partial — optimization engine is implemented and all automated checks pass; unsupported batch/cache details and heuristic tiers are documented. New browser behavior still needs owner verification.
+- MVP-3: partial — optimization engine is implemented, all automated checks pass, and Lakshit manually checked the reported baseline, routing, caching, batch, request scaling, and zero-request scenarios. Unsupported batch/cache details and heuristic tiers remain documented; these checks do not validate external price accuracy or model quality.
 - MVP-4: partial — dashboard summaries, alternatives, and per-lever savings exist; chart, threshold messaging, signup, and lead capture remain.
 - MVP-5–6: not implemented.
 - Customer interviews: 0/3 fully documented qualifying interviews. One 10-minute discussion happened; written answers are pending.
 - The deterministic engine has 11 passing tests. AI-output validation tests, CI, deployment, Lighthouse, final evidence, GTM, unit economics, remaining submission content, and final submission remain pending.
-- Before the Day 5 checkpoint, Git commits span Dec 22–25 (four distinct days). A meaningful local commit on Dec 26 is needed for five days. No Day 5 push is authorized. The exact assignment release/deadline date remains unverified in the supplied PDF.
+- Git commits span Dec 22–26 (five distinct days). `cc6fe9c` is local and `main` was one commit ahead of `origin/main` after the checkpoint; no push was authorized. The exact assignment release/deadline date remains unverified in the supplied PDF.
 
 ## Git handover
 
