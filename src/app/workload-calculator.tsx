@@ -1,39 +1,29 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { INITIAL_MODEL_PRICING } from "@/data/pricing";
-import { calculateWorkloadCost } from "@/lib/cost";
+import { useEffect, useState } from "react";
+import {
+  MODEL_PRICING,
+  PROVIDER_LABELS,
+  TASK_LABELS,
+  type QualityRequirement,
+  type WorkloadTask,
+} from "@/data/pricing";
+import { calculateWorkloadOptimization } from "@/lib/optimization";
+import {
+  STORAGE_KEY,
+  SYNTHETIC_WORKLOAD,
+  parseStoredWorkloads,
+  type Workload,
+  type WorkloadValues,
+} from "@/lib/workload";
 
-interface Workload {
-  id: string;
-  name: string;
-  requests: number;
-  inputTokens: number;
-  outputTokens: number;
-  inputPrice: number;
-  outputPrice: number;
-}
-
-type WorkloadValues = Omit<Workload, "id">;
-
-const syntheticWorkload: WorkloadValues = {
-  name: "Website audit / ticket triage (synthetic example)",
-  requests: 10_000,
-  inputTokens: 5_000,
-  outputTokens: 1_000,
-  inputPrice: INITIAL_MODEL_PRICING.inputUsdPerMillion,
-  outputPrice: INITIAL_MODEL_PRICING.outputUsdPerMillion,
+const QUALITY_LABELS: Readonly<Record<QualityRequirement, string>> = {
+  high: "High — strongest available",
+  balanced: "Balanced — capable mid-tier or better",
+  economy: "Economy — lowest suitable tier",
 };
 
-function createWorkload(id: string, values: WorkloadValues): Workload {
-  return { id, ...values };
-}
-
-function defaultWorkloadValues(name = "New workload"): WorkloadValues {
-  return { ...syntheticWorkload, name };
-}
-
-function formatCurrency(amount: number): string {
+function currency(amount: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -41,59 +31,75 @@ function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
-function formatTokens(amount: number): string {
+function count(amount: number): string {
   return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(amount);
+}
+
+function freshValues(name: string): WorkloadValues {
+  return { ...SYNTHETIC_WORKLOAD, name };
+}
+
+function editableValues(workload: Workload): WorkloadValues {
+  return {
+    name: workload.name,
+    modelId: workload.modelId,
+    requests: workload.requests,
+    inputTokens: workload.inputTokens,
+    outputTokens: workload.outputTokens,
+    task: workload.task,
+    qualityRequirement: workload.qualityRequirement,
+    repeatedPrefixShare: workload.repeatedPrefixShare,
+    batchEligibleShare: workload.batchEligibleShare,
+    routedRequestShare: workload.routedRequestShare,
+  };
 }
 
 export default function WorkloadCalculator() {
   const [workloads, setWorkloads] = useState<Workload[]>([
-    createWorkload("workload-1", syntheticWorkload),
+    { id: "workload-default", ...SYNTHETIC_WORKLOAD },
   ]);
+  const [storageReady, setStorageReady] = useState(false);
   const [draft, setDraft] = useState<WorkloadValues | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const nextWorkloadId = useRef(2);
+
+  useEffect(() => {
+    const saved = parseStoredWorkloads(window.localStorage.getItem(STORAGE_KEY));
+    if (saved) setWorkloads(saved);
+    setStorageReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (storageReady) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workloads));
+  }, [storageReady, workloads]);
 
   function startAddWorkload() {
     setEditingId(null);
-    setDraft(defaultWorkloadValues(`Workload ${workloads.length + 1}`));
+    setDraft(freshValues(`Workload ${workloads.length + 1}`));
   }
 
   function startEditWorkload(workload: Workload) {
-    const { id, ...values } = workload;
-    setEditingId(id);
-    setDraft(values);
+    setEditingId(workload.id);
+    setDraft(editableValues(workload));
   }
 
   function updateDraft<Key extends keyof WorkloadValues>(key: Key, value: WorkloadValues[Key]) {
-    setDraft((currentDraft) => currentDraft ? { ...currentDraft, [key]: value } : currentDraft);
+    setDraft((current) => current ? { ...current, [key]: value } : current);
   }
 
   function saveWorkload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft) return;
-
     if (editingId) {
-      setWorkloads((currentWorkloads) =>
-        currentWorkloads.map((workload) =>
-          workload.id === editingId ? { ...workload, ...draft } : workload,
-        ),
-      );
+      setWorkloads((current) => current.map((item) => item.id === editingId ? { ...item, ...draft } : item));
     } else {
-      const id = `workload-${nextWorkloadId.current}`;
-      nextWorkloadId.current += 1;
-      setWorkloads((currentWorkloads) => [...currentWorkloads, createWorkload(id, draft)]);
+      setWorkloads((current) => [...current, { id: crypto.randomUUID(), ...draft }]);
     }
-
     setDraft(null);
     setEditingId(null);
   }
 
   function removeWorkload(id: string) {
-    setWorkloads((currentWorkloads) =>
-      currentWorkloads.length > 1
-        ? currentWorkloads.filter((workload) => workload.id !== id)
-        : currentWorkloads,
-    );
+    setWorkloads((current) => current.length > 1 ? current.filter((item) => item.id !== id) : current);
     if (editingId === id) {
       setDraft(null);
       setEditingId(null);
@@ -101,39 +107,21 @@ export default function WorkloadCalculator() {
   }
 
   function resetSyntheticExample() {
-    setWorkloads([createWorkload("workload-1", syntheticWorkload)]);
+    setWorkloads([{ id: "workload-default", ...SYNTHETIC_WORKLOAD }]);
     setDraft(null);
     setEditingId(null);
-    nextWorkloadId.current = 2;
   }
 
-  const workloadEstimates = workloads.map((workload) => ({
+  const rows = workloads.map((workload) => ({
     workload,
-    estimate: calculateWorkloadCost({
-      monthlyRequests: workload.requests,
-      inputTokensPerRequest: workload.inputTokens,
-      outputTokensPerRequest: workload.outputTokens,
-      inputUsdPerMillion: workload.inputPrice,
-      outputUsdPerMillion: workload.outputPrice,
-    }),
+    result: calculateWorkloadOptimization(workload),
   }));
-
-  const total = workloadEstimates.reduce(
-    (sum, { estimate }) => ({
-      monthlyInputTokens: sum.monthlyInputTokens + estimate.monthlyInputTokens,
-      monthlyOutputTokens: sum.monthlyOutputTokens + estimate.monthlyOutputTokens,
-      monthlyInputCostUsd: sum.monthlyInputCostUsd + estimate.monthlyInputCostUsd,
-      monthlyOutputCostUsd: sum.monthlyOutputCostUsd + estimate.monthlyOutputCostUsd,
-      monthlyTotalUsd: sum.monthlyTotalUsd + estimate.monthlyTotalUsd,
-    }),
-    {
-      monthlyInputTokens: 0,
-      monthlyOutputTokens: 0,
-      monthlyInputCostUsd: 0,
-      monthlyOutputCostUsd: 0,
-      monthlyTotalUsd: 0,
-    },
-  );
+  const total = rows.reduce((sum, { result }) => ({
+    current: sum.current + result.currentMonthlyUsd,
+    provider: sum.provider + result.providerOptimizedMonthlyUsd,
+    meterline: sum.meterline + result.meterlineSimulatedMonthlyUsd,
+    annualSavings: sum.annualSavings + result.annualSavingsUsd,
+  }), { current: 0, provider: 0, meterline: 0, annualSavings: 0 });
 
   return (
     <>
@@ -142,29 +130,29 @@ export default function WorkloadCalculator() {
           <div>
             <p className="eyebrow">COST OVERVIEW</p>
             <h1 id="overview-title">Overview</h1>
-            <p>Estimated token spend across the workloads in this browser session.</p>
+            <p>Deterministic estimates from your workload inputs and published token prices.</p>
           </div>
           <a className="button button-dark" href="#workloads">Manage workloads <span aria-hidden="true">↓</span></a>
         </div>
 
         <div className="summary-grid">
           <article className="summary-card summary-card-primary">
-            <span className="summary-label">Estimated monthly cost</span>
-            <strong>{formatCurrency(total.monthlyTotalUsd)}</strong>
-            <small>{formatCurrency(total.monthlyInputCostUsd)} input · {formatCurrency(total.monthlyOutputCostUsd)} output</small>
+            <span className="summary-label">Current monthly cost</span>
+            <strong>{currency(total.current)}</strong>
+            <small>Annualized: {currency(total.current * 12)}</small>
           </article>
           <article className="summary-card">
-            <span className="summary-label">Annualized at same usage</span>
-            <strong>{formatCurrency(total.monthlyTotalUsd * 12)}</strong>
-            <small>Monthly estimate × 12 months</small>
+            <span className="summary-label">Provider optimizations</span>
+            <strong>{currency(total.provider)}</strong>
+            <small>Model choice, route split, cache and batch assumptions</small>
           </article>
           <article className="summary-card">
-            <span className="summary-label">Workloads</span>
-            <strong>{workloads.length}</strong>
-            <small>Manual workload lines</small>
+            <span className="summary-label">With fictional Meterline scenario</span>
+            <strong>{currency(total.meterline)}</strong>
+            <small>Annual savings: {currency(total.annualSavings)}</small>
           </article>
         </div>
-        <p className="dashboard-assumption">Baseline token charges only. Estimates use your entered request volumes, token averages, and rates; retries, tools, images, caching, discounts, and infrastructure are excluded.</p>
+        <p className="dashboard-assumption">Estimates use standard public token rates. Meterline is fictional; its 20% committed-capacity discount is an assignment assumption, not a provider offer.</p>
       </section>
 
       <section className="workloads-section" id="workloads" aria-labelledby="workloads-title">
@@ -172,7 +160,7 @@ export default function WorkloadCalculator() {
           <div>
             <p className="eyebrow">WORKLOADS</p>
             <h2 id="workloads-title">Your usage lines</h2>
-            <p>Each workload is estimated separately, then included in the summary above.</p>
+            <p>Inputs and estimates stay in this browser on this device.</p>
           </div>
           <div className="toolbar-actions">
             <button className="button button-light" type="button" onClick={resetSyntheticExample}>Reset example</button>
@@ -182,23 +170,28 @@ export default function WorkloadCalculator() {
 
         <div className="table-card">
           <div className="workload-table-wrap">
-            <table className="workload-table">
+            <table className="workload-table optimization-table">
               <thead>
                 <tr>
-                  <th scope="col">Workload</th>
+                  <th scope="col">Workload / model</th>
+                  <th scope="col">Task / quality</th>
                   <th scope="col">Requests / month</th>
-                  <th scope="col">Avg tokens (in / out)</th>
+                  <th scope="col">Current / month</th>
                   <th scope="col">Estimated / month</th>
                   <th scope="col"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>
-                {workloadEstimates.map(({ workload, estimate }) => (
+                {rows.map(({ workload, result }) => (
                   <tr key={workload.id}>
-                    <td><span className="table-workload-name">{workload.name || "Unnamed workload"}</span><span className="table-workload-detail">Custom input/output rates</span></td>
-                    <td>{formatTokens(workload.requests)}</td>
-                    <td>{formatTokens(workload.inputTokens)} / {formatTokens(workload.outputTokens)}</td>
-                    <td className="table-cost">{formatCurrency(estimate.monthlyTotalUsd)}</td>
+                    <td>
+                      <span className="table-workload-name">{workload.name || "Unnamed workload"}</span>
+                      <span className="table-workload-detail">{result.currentModel.name}</span>
+                    </td>
+                    <td>{TASK_LABELS[workload.task]}<span className="table-workload-detail">{QUALITY_LABELS[workload.qualityRequirement]}</span></td>
+                    <td>{count(workload.requests)}</td>
+                    <td className="table-cost">{currency(result.currentMonthlyUsd)}</td>
+                    <td className="table-cost">{currency(result.meterlineSimulatedMonthlyUsd)}<span className="table-workload-detail">includes assumed Meterline scenario</span></td>
                     <td>
                       <div className="row-actions">
                         <button className="table-action" type="button" onClick={() => startEditWorkload(workload)}>Edit</button>
@@ -212,8 +205,39 @@ export default function WorkloadCalculator() {
           </div>
           <div className="table-footer">
             <span>{workloads.length} workload{workloads.length === 1 ? "" : "s"}</span>
-            <span>Rates and usage are editable per workload</span>
+            <span>Saved locally after edits</span>
           </div>
+        </div>
+
+        <div className="optimization-results" aria-label="Per-workload optimization details">
+          {rows.map(({ workload, result }) => (
+            <article className="optimization-card" key={`${workload.id}-results`}>
+              <div className="optimization-card-heading">
+                <div><p className="eyebrow">OPTIMIZATION ESTIMATE</p><h3>{workload.name || "Unnamed workload"}</h3></div>
+                <strong>{currency(result.annualSavingsUsd)} annual savings</strong>
+              </div>
+              <div className="lever-grid">
+                <div><span>Model choice</span><strong>{currency(result.savings.modelDowngrade)}</strong><small>monthly</small></div>
+                <div><span>Routing</span><strong>{currency(result.savings.routing)}</strong><small>monthly</small></div>
+                <div><span>Prompt caching</span><strong>{currency(result.savings.caching)}</strong><small>monthly</small></div>
+                <div><span>Batch</span><strong>{currency(result.savings.batching)}</strong><small>monthly</small></div>
+                <div><span>Meterline assumption</span><strong>{currency(result.savings.meterline)}</strong><small>monthly</small></div>
+              </div>
+              <p className="optimization-summary">Provider estimate: {currency(result.providerOptimizedMonthlyUsd)}/month · with Meterline scenario: {currency(result.meterlineSimulatedMonthlyUsd)}/month · current: {currency(result.currentMonthlyUsd)}/month</p>
+              <h4>Suitable alternatives</h4>
+              {result.alternatives.length ? (
+                <ul className="alternative-list">
+                  {result.alternatives.map((alternative) => (
+                    <li key={alternative.modelId}>
+                      <span><strong>{alternative.name}</strong><small>{PROVIDER_LABELS[alternative.provider as keyof typeof PROVIDER_LABELS]} · task fit {alternative.qualityScore}/3</small></span>
+                      <span>{currency(alternative.monthlyCostUsd)}/month</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="editor-note">No different catalogue model meets this task’s selected quality floor.</p>}
+              {result.warnings.map((warning) => <p className="optimization-warning" key={warning}>{warning}</p>)}
+            </article>
+          ))}
         </div>
 
         {draft && (
@@ -224,13 +248,36 @@ export default function WorkloadCalculator() {
             </div>
             <div className="editor-grid">
               <label className="field field-full"><span>Workload name</span><input value={draft.name} maxLength={80} onChange={(event) => updateDraft("name", event.target.value)} /></label>
-              <label className="field"><span>Requests per month</span><input type="number" min="0" step="1" inputMode="numeric" value={draft.requests} onChange={(event) => updateDraft("requests", Math.max(0, Number(event.target.value) || 0))} /></label>
-              <label className="field"><span>Average input tokens / request</span><input type="number" min="0" step="1" inputMode="numeric" value={draft.inputTokens} onChange={(event) => updateDraft("inputTokens", Math.max(0, Number(event.target.value) || 0))} /></label>
-              <label className="field"><span>Average output tokens / request</span><input type="number" min="0" step="1" inputMode="numeric" value={draft.outputTokens} onChange={(event) => updateDraft("outputTokens", Math.max(0, Number(event.target.value) || 0))} /></label>
-              <label className="field"><span>Input rate / 1M tokens (USD)</span><input type="number" min="0" step="0.01" inputMode="decimal" value={draft.inputPrice} onChange={(event) => updateDraft("inputPrice", Math.max(0, Number(event.target.value) || 0))} /></label>
-              <label className="field"><span>Output rate / 1M tokens (USD)</span><input type="number" min="0" step="0.01" inputMode="decimal" value={draft.outputPrice} onChange={(event) => updateDraft("outputPrice", Math.max(0, Number(event.target.value) || 0))} /></label>
+              <label className="field"><span>Current model</span>
+                <select value={draft.modelId} onChange={(event) => updateDraft("modelId", event.target.value)}>
+                  {Object.entries(PROVIDER_LABELS).map(([provider, label]) => (
+                    <optgroup label={label} key={provider}>
+                      {MODEL_PRICING.filter((model) => model.provider === provider).map((model) => (
+                        <option value={model.id} key={model.id}>{model.name} — ${model.inputUsdPerMillion}/M in · ${model.outputUsdPerMillion}/M out</option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+              <label className="field"><span>Task type</span>
+                <select value={draft.task} onChange={(event) => updateDraft("task", event.target.value as WorkloadTask)}>
+                  {Object.entries(TASK_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+                </select>
+              </label>
+              <label className="field"><span>Minimum quality</span>
+                <select value={draft.qualityRequirement} onChange={(event) => updateDraft("qualityRequirement", event.target.value as QualityRequirement)}>
+                  {Object.entries(QUALITY_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+                </select>
+              </label>
+              <label className="field"><span>Requests per month</span><input type="number" min="0" step="1" value={draft.requests} onChange={(event) => updateDraft("requests", Math.max(0, Number(event.target.value) || 0))} /></label>
+              <label className="field"><span>Average input tokens / request</span><input type="number" min="0" step="1" value={draft.inputTokens} onChange={(event) => updateDraft("inputTokens", Math.max(0, Number(event.target.value) || 0))} /></label>
+              <label className="field"><span>Average output tokens / request</span><input type="number" min="0" step="1" value={draft.outputTokens} onChange={(event) => updateDraft("outputTokens", Math.max(0, Number(event.target.value) || 0))} /></label>
+              <label className="field"><span>Repeated prompt prefix share (%)</span><input type="number" min="0" max="100" step="1" value={Math.round(draft.repeatedPrefixShare * 100)} onChange={(event) => updateDraft("repeatedPrefixShare", Math.min(100, Math.max(0, Number(event.target.value) || 0)) / 100)} /></label>
+              <label className="field"><span>Batch-eligible requests (%)</span><input type="number" min="0" max="100" step="1" value={Math.round(draft.batchEligibleShare * 100)} onChange={(event) => updateDraft("batchEligibleShare", Math.min(100, Math.max(0, Number(event.target.value) || 0)) / 100)} /></label>
+              <label className="field"><span>Route to lowest suitable model (%)</span><input type="number" min="0" max="100" step="1" value={Math.round(draft.routedRequestShare * 100)} onChange={(event) => updateDraft("routedRequestShare", Math.min(100, Math.max(0, Number(event.target.value) || 0)) / 100)} /></label>
             </div>
-            <p className="editor-note">New workloads start with the synthetic example&apos;s rates. You can edit them to match the rate you want to estimate.</p>
+            <p className="editor-note">Routing is an explicit scenario assumption, defaulting to 80% on the lowest-cost model that meets the quality floor. Cache estimates assume warm cache reads; batch and cache request shares are kept separate to avoid double-counting.</p>
+            <p className="editor-note">Models at the high tier require task fit 3/3, balanced requires 2/3, and economy requires 1/3. These documented planning bands are not a quality guarantee.</p>
             <div className="editor-actions">
               <button className="button button-light" type="button" onClick={() => { setDraft(null); setEditingId(null); }}>Cancel</button>
               <button className="button button-dark" type="submit">Save workload</button>

@@ -54,7 +54,7 @@ Entries must reflect actual work and owner-provided hours. Do not fill in person
 
 **Hours worked:** Not recorded
 
-**Shipped today:** Not recorded
+**Shipped today:** Implemented a 19-entry public pricing catalogue across six providers with source URLs and a 2026-12-26 check date; documented model task-fit tiers and judgment; added deterministic monthly/annual optimization, provider caching/batch handling, disjoint route/model cohorts, and the assignment-only Meterline 20% scenario; added browser-local workload persistence and dashboard summaries; added 11 automated engine and persisted-input validation tests. Lint, typecheck, all 11 tests, and production build passed. The new browser flows still need owner manual verification. DeepSeek has only two verified current direct API model IDs; its third tier remains unavailable.
 
 **Learned:** Not recorded
 
