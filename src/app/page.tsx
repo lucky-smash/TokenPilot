@@ -1,9 +1,29 @@
 import Link from "next/link";
 
 const steps = [
-  { number: "01", title: "Describe your usage", text: "Add request volume and average input and output tokens for each workload." },
-  { number: "02", title: "Set the token rates", text: "Use a published preset as a starting point or enter your own rates." },
-  { number: "03", title: "Review the estimate", text: "See the monthly baseline and the assumptions behind it." },
+  { number: "01", title: "Describe your usage", text: "Enter request volume, average tokens, and task requirements manually or with optional AI intake." },
+  { number: "02", title: "Set your quality needs", text: "Choose a model and describe the quality floor and request shares behind your estimate." },
+  { number: "03", title: "Review the estimate", text: "Compare monthly costs, suitable models, and the assumptions behind each optimization." },
+];
+
+const capabilities = [
+  "Multi-provider comparison",
+  "Prompt caching",
+  "Batch processing",
+  "Intelligent model routing estimates",
+  "Transparent pricing",
+  "Quality-aware recommendations",
+  "Annual savings estimates",
+  "AI-powered workload intake",
+];
+
+const heroProviders = [
+  { name: "OpenAI", className: "provider-logo-openai", position: "provider-float-one" },
+  { name: "Anthropic", className: "provider-logo-anthropic", position: "provider-float-two" },
+  { name: "Google Gemini", className: "provider-logo-gemini", position: "provider-float-three" },
+  { name: "DeepSeek", className: "provider-logo-deepseek", position: "provider-float-four" },
+  { name: "Mistral", className: "provider-logo-mistral", position: "provider-float-five" },
+  { name: "Together AI", className: "provider-logo-together", position: "provider-float-six" },
 ];
 
 export default function Home() {
@@ -14,41 +34,48 @@ export default function Home() {
           <span className="brand-mark" aria-hidden="true">T</span>
           <span>TokenPilot</span>
         </Link>
-        <nav className="landing-nav" aria-label="Main navigation">
+        <nav className="landing-segment-nav" aria-label="Main navigation">
+          <a className="active" href="#top" aria-current="page">Overview</a>
           <a href="#how-it-works">How it works</a>
-          <Link className="button button-small button-dark" href="/app">Open cost planner <span aria-hidden="true">↗</span></Link>
+          <Link href="/app">Cost planner</Link>
         </nav>
+        <div className="landing-nav-actions">
+          <span>No account required</span>
+          <Link className="button button-small button-dark" href="/app">Open planner <span aria-hidden="true">↗</span></Link>
+        </div>
       </header>
 
       <section className="landing-hero">
+        <div className="hero-provider-field" role="group" aria-label="Providers represented in the TokenPilot model catalogue">
+          {heroProviders.map((provider) => (
+            <div className={`provider-float-card ${provider.position}`} key={provider.name}>
+              <span className={`provider-logo-mark ${provider.className}`} aria-hidden="true" />
+              <span>{provider.name}</span>
+            </div>
+          ))}
+        </div>
         <div className="landing-hero-copy">
-          <p className="eyebrow"><span className="status-dot" /> LLM cost planning</p>
-          <h1>Know what your token usage may cost.</h1>
+          <p className="hero-announcement"><span className="status-dot" /> Free, transparent LLM cost planning</p>
+          <h1><span className="hero-headline-green">Reduce Your AI Costs</span><span className="hero-headline-black">Without Compromising Quality</span></h1>
           <p className="landing-lede">
-            Build a clear monthly baseline from your request volume, token usage, and model rates. Every assumption stays visible and editable.
+            Compare leading AI models, discover optimization opportunities, and estimate your potential API cost savings.
           </p>
           <div className="landing-actions">
-            <Link className="button button-dark" href="/app">Open the cost planner <span aria-hidden="true">→</span></Link>
-            <a className="text-link" href="#how-it-works">See how it works</a>
+            <Link className="button button-dark hero-cta" href="/app">Start optimizing costs <span aria-hidden="true">→</span></Link>
           </div>
-          <p className="landing-note">Free to explore · No account required</p>
-        </div>
-
-        <div className="landing-preview" aria-label="How a cost estimate is formed">
-          <div className="preview-heading">
-            <div><span className="subtle-label">COST PLANNING WORKSPACE</span><h2>From usage to baseline</h2></div>
-            <span className="preview-status"><span className="status-dot" /> Manual inputs</span>
-          </div>
-          <div className="preview-flow">
-            <div><span className="flow-index">01</span><strong>Monthly requests</strong><small>How often the model is called</small></div>
-            <span className="flow-arrow" aria-hidden="true">↓</span>
-            <div><span className="flow-index">02</span><strong>Tokens per request</strong><small>Input context and generated output</small></div>
-            <span className="flow-arrow" aria-hidden="true">↓</span>
-            <div><span className="flow-index">03</span><strong>Published or custom rates</strong><small>Separate prices for input and output</small></div>
-          </div>
-          <p className="preview-disclaimer">A baseline estimate is not a savings forecast. Results depend on the values you enter.</p>
+          <p className="landing-note">Estimates depend on your inputs. Savings are not guaranteed.</p>
         </div>
       </section>
+
+      <div className="landing-feature-strip" role="region" aria-label="TokenPilot capabilities">
+        <div className="marquee-track">
+          {[0, 1].map((copy) => (
+            <ul className="marquee-sequence" aria-hidden={copy === 1 ? true : undefined} key={copy}>
+              {capabilities.map((capability) => <li key={capability}><span className="marquee-check" aria-hidden="true">✓</span>{capability}</li>)}
+            </ul>
+          ))}
+        </div>
+      </div>
 
       <section className="how-section" id="how-it-works" aria-labelledby="how-heading">
         <div className="section-heading">

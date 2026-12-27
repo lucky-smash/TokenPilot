@@ -1,15 +1,17 @@
 # Project Status — Read This First Next Session
 
-**Last updated:** 2026-12-26
-**Current development day:** Day 5 — 2026-12-26 (3 owner-reported hours; reflection recorded)
-**Next development day:** Day 6 — 2026-12-27
+**Last updated:** 2026-12-27
+**Current development day:** Day 6 — 2026-12-27 (hours and reflection not finalized)
+**Next development day:** Day 6 — prioritize assignment MVP-4 through MVP-6 and submission blockers
 **Assignment deadline:** release date + 6 days at 11:59 PM IST. The PDF omits the release date; verify it from the original assignment communication.
 
 ## Current progress
 
-Day 4 closed at 0.75 actual hours and consisted primarily of customer discovery, dashboard manual verification, and review of the proposed pricing/optimization direction. No new product functionality was implemented. Day 5 implemented the sourced model catalogue, local workload form state, deterministic optimization calculation, dashboard result summaries, and 11 automated engine/persistence tests. Lakshit reported 3 Day 5 working hours and supplied his reflection, now recorded in `BUILD_LOG.md`.
+Day 4 closed at 0.75 owner-reported hours and consisted primarily of customer discovery, dashboard manual verification, and review of the proposed pricing/optimization direction. Day 5 implemented the sourced model catalogue, local workload form state, deterministic optimization calculation, dashboard result summaries, and 11 automated engine/persistence tests. Lakshit reported 3 Day 5 hours and supplied his reflection, recorded in `BUILD_LOG.md`.
 
-The public landing page is at `/`, and the application dashboard is at `/app`. The dashboard retains its layout and now includes model, task, quality, volume, prefix-cache, batch, and route-share fields; localStorage persistence; model alternatives; savings by lever; and provider/Meterline scenario totals. On Day 5, lint, typecheck, all 11 automated tests, and the production build passed. Lakshit has now manually checked baseline, request scaling, zero requests, routing, caching, batch, refresh persistence, negative-input validation, and reset behavior. Detailed outcomes are in `TESTS.md`. The manual checks verify observed app behavior, not external price accuracy or model quality.
+On Day 6, Codex implemented optional Gemini plain-English intake: a server-only API route calls Gemini for extraction only; strict TypeScript validation rejects invalid/unknown values; the dashboard displays inferred fields for user review and requires confirmation; absent information remains blank; manual input remains available. The source description is not saved. A key value is configured in ignored `.env.local`; the value is not recorded in project files or documentation. Its free-tier/no-billing status is not verified. After fixing unrelated-input acceptance, the latest automated results were 24 passing tests, lint/typecheck/build passed (verified below in `TESTS.md`), and Lakshit reported three regression scenarios passed in the browser. Broader valid-input review/edit/save and fallback checks remain pending. See `TESTS.md`, `PROMPTS.md`, and `DEBUGGING_LOG.md`.
+
+The public landing page is at `/`, and the application dashboard is at `/app`. The dashboard retains its layout and includes model, task, quality, volume, prefix-cache, batch, and route-share fields; localStorage persistence; model alternatives; savings by lever; and provider/Meterline scenario totals. Day 5 manual results are documented in `TESTS.md`; they verify observed app behavior, not external price accuracy or model quality. On Day 6 Lakshit reported passing browser results for unrelated, relevant-but-incomplete, and ambiguous AI-intake descriptions. The positive detailed extraction/edit/save flow and other checks remain pending.
 
 One relevant screenshot for the 100% batch case was found in Desktop and copied/cropped to `docs/screenshots/manual-testing/batch-100-percent.png`. Six other screenshots reported for the Day 5 scenarios were not located in Desktop or Downloads; two additional checks were confirmed directly by Lakshit without screenshots. No unrelated screenshot was copied.
 
@@ -23,7 +25,7 @@ Lakshit estimates that SolutionBowl has operated for about 10 years and has 60�
 
 ## Exact next task
 
-Prioritize remaining submission documents, customer discovery, CI, deployment, and Lighthouse evidence before the deadline. AI intake is explicitly deferred in the current session. Day 5 manual calculator verification is complete per Lakshit; screenshot evidence is only partly available locally. The Day 5 code checkpoint is local; no push was authorized in that session.
+Immediate priority: implement MVP-4's required result presentation that can use the existing deterministic engine (per-line recommendation/reason, top-three trade-offs, and lever contribution chart), then deliver MVP-5/MVP-6 and remaining mandatory submission items. MVP-5 needs durable storage, transactional email, and shared rate/spend controls; select free-tier services only and do not enable paid billing. MVP-2's live key eligibility, detailed positive edit/save flow, and fallback browser checks remain unverified and should be checked before final submission, but exhaustive manual testing is deferred until mandatory feature implementation is complete.
 
 Historical debugging incidents and evidence limits are documented in `DEBUGGING_LOG.md`. It distinguishes application type errors and test expectation mistakes from setup/network permission issues, and records where original command transcripts were not retained.
 
@@ -46,23 +48,27 @@ Pre-dashboard tests, reported by Lakshit: original single-row baseline $100/mont
 - `src/data/pricing.ts`: 19 current priced entries for six providers, task score vectors, cache/batch fields, and source/date metadata. DeepSeek has two verified distinct direct API model IDs; its third tier is explicitly unsupported.
 - `src/lib/optimization.ts`: deterministic current/annual cost, quality-qualified alternatives, disjoint route/downgrade cohorts, separate cache/batch cohorts, and a final fictional Meterline 20% estimate. Cache write/refresh and Google explicit cache storage fees are excluded because retention/write frequency inputs are absent.
 - `src/lib/workload.ts`: typed workload shape and defensive localStorage parsing. Workloads persist in this browser only; there is no account or backend.
+- `src/lib/intake.ts`: AI response schema validation, strict field allowlist, 4,000-character input limit, Gemini model/schema constants, and process-local IP/daily request limiter. Counts and percentages are bounded before they can enter the workload editor.
+- `src/app/api/workload-intake/route.ts`: server-only Gemini call, 12-second timeout, missing-key/provider/invalid-response fallbacks. It never calls the cost engine.
+- `src/app/intake-panel.tsx`: optional text input, privacy warning, field-level inferred markers, blank unknowns, user review/confirmation, and manual-input fallback. The accepted workload flows into the existing dashboard/localStorage.
+- The intake route, response validator, prompt, and review UI were AI-implemented in this session. Lakshit independently inspected and explained the nullable-field validation bug, then manually reported the unrelated, relevant-but-incomplete, and ambiguous regression scenarios passing. The positive detailed review/edit/save flow and other fallback checks remain pending.
 - `src/app/workload-calculator.tsx`: AI-assisted form editor and result display. Lakshit reported passing Day 5 checks for cost scenarios, persistence, negative-input validation, and reset. The saved screenshot covers the 100% batch case. Mobile behavior for the new editor is not included in the latest Day 5 manual results.
 - `MODEL_TIERS.md` documents provider-backed placements and where engineering judgment was used. Scores are planning tiers, not benchmark results.
 - `src/app/page.tsx`, `src/app/app/page.tsx`, and `src/app/globals.css`: AI-assisted public landing page/dashboard shell/responsive styles. Routes responded with HTTP 200 on Dec 24; Lakshit reports that the mobile layout passed manual review on Dec 25.
-- AI intake, AI-output schema, LLM endpoint, rate limit, report storage/sharing, lead capture, chart, and deployment are not implemented. Local workload persistence and deterministic cost/persistence tests are implemented.
+- Report storage/sharing, lead capture, chart, and deployment are not implemented. The three reported regression scenarios do not verify the full live Gemini review/edit/save flow.
 - No implementation was interrupted midway. The new editor's reported functional checks passed; its behavior still warrants Lakshit's code walkthrough and the submitted screenshot coverage is incomplete.
 
 ## Assignment requirements snapshot
 
 - MVP-1: partial — 19 models across six providers, required input fields, multi-workload forms, and local persistence are implemented and the reported manual workload scenarios passed. DeepSeek has only two sourced direct models; its third tier is unavailable.
-- MVP-2: not implemented — no LLM intake, validation, fallback, or product prompt.
+- MVP-2: structured extraction, validation, review/edit flow, privacy warning, manual fallback, timeout/missing-key/provider-quota handling, and the 4,000-character input choice are implemented. Automated tests and three owner-reported regression scenarios (unrelated, relevant-incomplete, and ambiguous text) pass. Full positive edit/save and additional fallback browser checks remain pending. The per-IP and daily request counters are in-memory and not shared across serverless instances, so the assignment's deployed abuse-protection/hard daily spend-cap requirement is not complete. The configured key's free-tier/no-billing project status has not been verified.
 - MVP-3: partial — optimization engine is implemented, all automated checks pass, and Lakshit manually checked the reported baseline, routing, caching, batch, request scaling, and zero-request scenarios. Unsupported batch/cache details and heuristic tiers remain documented; these checks do not validate external price accuracy or model quality.
 - MVP-4: partial — dashboard summaries, alternatives, and per-lever savings exist; chart, threshold messaging, signup, and lead capture remain.
 - MVP-5–6: not implemented.
 - Customer interviews: 0/3 fully documented qualifying interviews. One 10-minute discussion happened; written answers are pending.
-- The deterministic engine has 11 passing tests. AI-output validation tests, CI, deployment, Lighthouse, final evidence, GTM, unit economics, remaining submission content, and final submission remain pending.
+- The automated suite has 24 passing tests (11 cost/persistence plus 13 intake/guard tests). The latest production build after the unrelated-intake fix, CI, deployment, Lighthouse, final evidence, GTM, unit economics, remaining submission content, and final submission remain pending.
 - Git commits span Dec 22–26 (five distinct days). `cc6fe9c` is local and `main` was one commit ahead of `origin/main` after the checkpoint; no push was authorized. The exact assignment release/deadline date remains unverified in the supplied PDF.
 
 ## Git handover
 
-The Day 4 documentation checkpoint `804b8db` (`docs: record day 4 customer discovery and project checkpoint`) was pushed to `origin/main` on 2026-12-25. It records customer discovery, dashboard manual verification, and no new product functionality. A follow-up documentation commit records Lakshit's Day 4 reflection. Four distinct commit days are recorded through Dec 25; one more is needed for the assignment's five-day requirement. No product implementation was performed on Day 4.
+Before Day 6 implementation, local `main` and `origin/main` both pointed to `9080ec8`. The prior unrelated `CUSTOMER_CONVERSATIONS.md` edit was already uncommitted and has been preserved. Day 6 implementation and documentation changes are currently uncommitted; no commit or push has been made. The latest checked history includes Dec 22–26 commit dates. Recheck status/history before any checkpoint; no push was authorized by the current feature approval.

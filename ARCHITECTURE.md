@@ -10,6 +10,11 @@ Next.js App Router, React, TypeScript, Tailwind CSS, and ESLint. `src/app/page.t
 Public visitor → `/` landing page → `/app` dashboard
                                     ↓ Client Component workload manager
                                     workload array in React state
+                                    ↙ optional plain-English extraction
+                 Client Component → `/api/workload-intake` (server only)
+                                    ↓ fixed free-tier Gemini model
+                                    ↓ runtime schema validation
+                                    ↓ user review and edit (unknowns stay blank)
                                     ↕ validated localStorage snapshot
                                     `src/lib/workload.ts`
                                     ↓ `calculateWorkloadOptimization`
@@ -21,7 +26,7 @@ Public visitor → `/` landing page → `/app` dashboard
 
 ## Planned data flow
 
-Optional AI intake, server persistence, reports, and sharing are not implemented. If added, the planned flow is browser workload input or optional server-side LLM extraction → schema validation and user review → deterministic cost engine → report page and persistence. Numerical costs and recommendations remain outside the LLM.
+The optional intake sends the text to a server-only Next.js route. The route calls one fixed Gemini free-tier model for extraction only, validates the returned shape against the catalogue and allowed enums, then returns a draft. The browser marks extracted values, leaves missing values empty, and requires the user to review and confirm each workload before it is added. Only accepted structured workloads and the existing calculator inputs are saved in localStorage; the source description is not saved. The deterministic optimizer receives an ordinary validated workload and performs all price math and recommendations. No account, backend, public report, or cross-device persistence exists.
 
 ## Deterministic estimate order and limits
 
@@ -35,7 +40,9 @@ Next.js provides page routing and server-side route handlers in one TypeScript p
 
 ## Cost and latency bounds
 
-Not implemented. The future intake endpoint must enforce per-IP rate limits, input length limits, timeout handling, and a hard daily LLM spend cap of at most $5.
+The route accepts at most 4,000 JavaScript string characters; the assignment asks for a maximum input length but gives no numeric value, so 4,000 is our chosen limit. It times out after 12 seconds, allows five requests per IP per minute and 50 requests per process per UTC day, and uses only `gemini-3.5-flash-lite`, whose official pricing page lists free-tier input and output as free. The API key belongs in ignored `.env.local` and must be created in a free project without billing; no paid model or fallback is configured. Gemini documents free-tier content use for product improvement, so the UI warns users not to send private or confidential data. Missing key, invalid output, provider errors, timeout, and rate limits all return clear manual-entry fallback messages.
+
+The counters are in-memory because this feature is currently for local development and user verification. They reset on process restart and are not shared between multiple server instances, so they do **not** remain effective as a per-IP limiter or hard daily spend cap in serverless deployment. Do not publicly deploy this route until rate-limit and daily-budget counters are backed by shared durable storage. Free-tier access is project-dependent; if Google does not offer free access to the selected model, the app falls back to manual input rather than billing or switching providers. The code cannot inspect whether a configured Google project has billing enabled; using an unbilled project is a required operator step, not a software-enforced guarantee.
 
 ## At 10,000 reports/day
 

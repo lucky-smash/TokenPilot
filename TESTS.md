@@ -16,13 +16,32 @@
 10. Missing, malformed, and empty stored workload records are rejected.
 11. Unsupported tasks/quality values and invalid numeric inputs are rejected.
 
-The two validation cases cover local persisted workload data, not LLM output. MVP-2 and its LLM-output schema do not exist yet, so LLM validation tests remain pending and must not be represented as complete. Run the suite with `npm test` (Node's built-in test runner with experimental TypeScript stripping; no test dependency was added).
+`tests/intake.test.mts` covers the MVP-2 extraction boundary:
+
+1. Empty and over-limit intake text are rejected; ordinary text is trimmed.
+2. Unrelated text can return only an empty workload list with an exact evidence excerpt.
+3. A relevant but incomplete workload keeps unknown values as `null`.
+4. Inconsistent classifications and workload arrays are rejected.
+5. Invalid classifications, missing response properties, and unexpected response properties are rejected.
+6. Evidence must be a non-empty, bounded, exact excerpt of the submitted input.
+7. Missing/unexpected workload fields and model IDs outside the pricing catalogue are rejected.
+8. Negative, fractional, unsafe, and non-finite token/request counts are rejected.
+9. Unsupported task/quality values and out-of-range shares are rejected.
+10. Workload count is constrained to 1–10 lines when classified as a workload.
+11. Per-IP rate limiting allows five calls per minute and isolates IPs.
+12. The process daily request limit blocks request 51 and resets at UTC midnight.
+
+Run all tests with `npm test` (Node's built-in test runner with experimental TypeScript stripping; no test dependency was added). These tests validate the LLM response parser and input guard in code; they do not prove external Gemini availability or model extraction quality.
 
 ## Current checks
 
 Verified on 2026-12-23: `npm run lint`, `npm run typecheck`, and `npm run build` all passed. An earlier typecheck/build exposed literal inference for the editable price state; annotating it as `number` fixed it. `npm audit` previously reported zero vulnerabilities after the PostCSS override.
 
 Verified on 2026-12-24 after multi-workload and dashboard changes: `npm run lint`, `npm run typecheck`, and `npm run build` all passed; both `/` and `/app` returned HTTP 200. Lakshit manually verified the original baseline and multi-row calculations. On 2026-12-25, he reported the prior dashboard checklist passed. On 2026-12-26, `npm run lint` passed with no lint output, `npm run typecheck` passed, `npm test` passed all 11 tests (0 failed), and `npm run build` completed successfully with static `/` and `/app` routes. Day 5 manual workload, optimization, persistence, validation, and reset results are recorded below.
+
+Verified on 2026-12-27 after MVP-2 code changes: `npm run lint` passed, `npm run typecheck` passed, `npm test` passed all 20 tests (0 failed), and `npm run build` passed with static `/` and `/app` plus dynamic `/api/workload-intake`. Node emitted its existing `MODULE_TYPELESS_PACKAGE_JSON` warning while stripping TypeScript for tests. A key value is now present in `.env.local`, and `git check-ignore -v .env.local` confirmed the file is ignored. These checks did not make a live Google request; the key's project billing status and owner browser verification remain unverified.
+
+After the unrelated-intake fix on 2026-12-27, `npm test` passed all 24 tests (0 failed), `npm run lint` passed, `npm run typecheck` passed, and `npm run build` passed. Node again emitted the existing `MODULE_TYPELESS_PACKAGE_JSON` warning during tests. Lakshit separately reported all three regression scenarios in the manual table below as passing. These automated checks do not verify live Gemini classification or browser behavior, and broader edit/save/fallback checks remain pending.
 
 ## Day 5 manual browser checks — 2026-12-26
 
@@ -44,4 +63,16 @@ During batch testing, routing savings first appeared because routing had not bee
 
 ## Day 5 automated test run — 2026-12-26
 
-Ran `npm test`: **11 passed, 0 failed**. This confirms the automated cost-engine and stored-input validation cases only; it does not establish official pricing accuracy, model quality, or completion of the still-unimplemented LLM-output validation tests.
+Ran `npm test`: **11 passed, 0 failed** at Day 5 close. This confirmed the automated cost-engine and stored-input validation cases only; it did not establish official pricing accuracy or model quality. Day 6 added separate LLM-output validation tests, recorded above.
+
+## Day 6 Gemini intake manual verification
+
+Lakshit manually reported the following three regression scenarios as passed on 2026-12-27. No screenshot paths were supplied.
+
+| Scenario | Input | User-reported actual result |
+|---|---|---|
+| Unrelated input | “I like playing video games and watching movies on weekends.” | The app rejected it, showed helpful feedback, and did not generate a fake workload. |
+| Relevant but incomplete | “We use OpenAI for customer support automation.” | The app extracted a workload name, inferred Chat, left unknown fields blank, and kept Save disabled. |
+| Ambiguous input | “I use AI sometimes for my work.” | The app requested more context and did not generate an irrelevant workload. |
+
+The results above are owner-reported manual tests, separate from Codex-authored automated tests. Other browser checks remain pending: verify a detailed valid description can be reviewed/edited and saved; privacy warning; local persistence after accepted input; manual fallback; and provider/network failure feedback. Confirm the configured project remains on eligible Gemini Free tier without linked Cloud Billing; do not enable billing. If separately verifying missing-key fallback, blank `GEMINI_API_KEY` in `.env.local`, restart the server, submit a short description, and expect “AI intake is not configured” with manual input available; restore the local key afterward. The in-memory per-IP and daily request limits are process-local and are not a reliable serverless-wide rate or spend cap.

@@ -4,6 +4,29 @@ This log records incidents visible in the repository history or active session o
 
 ## Confirmed historical incidents
 
+### 2026-12-27 — Unrelated text was accepted as an AI workload
+
+- **Kind:** Confirmed AI-intake product bug, reported during Day 6 manual testing by Lakshit.
+- **Initial symptom:** Lakshit submitted, “I like playing video games and watching movies on weekends.” Gemini returned a workload named “Weekend activities,” and the UI displayed its review form. No provider response body or browser screenshot was recorded in the repository.
+- **Root cause:** The prompt in `src/app/api/workload-intake/route.ts` asked Gemini to extract facts but did not require it to classify whether the description was an LLM/API workload. The original response schema in `src/lib/intake.ts` required at least one workload, and `parseGeminiWorkloads` checked only response shape and field value types. Since workload fields were intentionally nullable, an invented name with all other fields null passed validation.
+- **Investigation / approaches:** Lakshit inspected `intake.ts` and `tests/intake.test.mts`, identified that `row()` supplied all nine fields as null and nullable validators accepted them, and explained why structural validation passed. There was no earlier fix attempt; Lakshit later manually tested the fix in the browser as recorded below.
+- **Fix:** Codex changed the response contract to classify input as `workload`, `unrelated`, or `unclear`, added a verbatim evidence excerpt, allowed an empty array in the schema, and made `parseGeminiIntake` check exact top-level keys, evidence substring/length, and classification/array consistency. The prompt explicitly permits incomplete but relevant workloads, while the existing UI now gives separate unrelated/unclear messages with manual input available.
+- **Files / relevant code:** `src/app/api/workload-intake/route.ts` (`EXTRACTION_INSTRUCTION`, `POST`); `src/lib/intake.ts` (`GEMINI_RESPONSE_SCHEMA`, `parseGeminiIntake`, `isExtractedWorkload`); `src/app/intake-panel.tsx` (`extract`); `tests/intake.test.mts`.
+- **Verification:** `npm test` passed all 24 tests; `npm run lint`, `npm run typecheck`, and `npm run build` passed. Lakshit manually reported these three regression checks as passing: (1) the weekend video-game/movie input was rejected with helpful feedback and no fake workload; (2) “We use OpenAI for customer support automation.” produced a workload name and Chat task, left unknown fields blank, and kept Save disabled; (3) “I use AI sometimes for my work.” requested more context without creating a workload. These manual results were reported by Lakshit; no screenshot paths were supplied. Broader positive edit/save/fallback browser checks remain pending.
+- **Owner participation:** Lakshit independently inspected the nullable row/validator behavior, explained the structural-vs-meaningful distinction, and personally ran and reported all three browser regression checks. Codex implemented the approved changes, automated tests, and documentation updates.
+- **Beginner explanation:** Before this fix, Gemini could return a correctly shaped form even when the text had nothing to do with an API workload. The app now asks for a category and a short quote from the original text, then checks those fields before deciding whether to show a workload form. Missing numbers stay blank when the category really is a workload.
+
+### 2026-12-27 — Intake prompt referenced a catalogue that was not sent
+
+- **Kind:** AI-assisted implementation review correction, caught before live API testing.
+- **Initial symptom:** The system instruction told Gemini to choose a model ID from the supplied catalogue, but the request body initially sent no catalogue IDs. No runtime error or bad extraction was observed because no API key was configured.
+- **Root cause:** The assistant wrote a prompt reference without wiring the model catalogue into the request context. The code-side allowlist would reject unknown results, but Gemini had no authoritative list to match against.
+- **Approach/fix:** During source review, the assistant compared prompt language with the actual request body, imported `MODEL_PRICING`, and added the current canonical ID allowlist to the system instruction. The full list is recorded in `PROMPTS.md`.
+- **Files / relevant code:** `src/app/api/workload-intake/route.ts`, `MODEL_PRICING` and `EXTRACTION_INSTRUCTION`; `src/lib/intake.ts` still independently validates each ID.
+- **Verification:** `npm run typecheck`, `npm test` (20 passing), lint, and production build passed after the correction. A live model behavior check remains pending because no free-tier API key is configured.
+- **Owner participation:** Codex found and corrected the prompt/context mismatch. No independent investigation by Lakshit is recorded.
+- **Beginner explanation:** The prompt said “pick from this list,” but the code had not actually sent the list. The validation could block bad IDs, but the model could not reliably know which IDs were allowed. The request now includes the list, and the validator remains the final gate.
+
 ### 2026-12-22 — TypeScript inferred editable prices as literal values
 
 - **Kind:** Application type error.
@@ -80,11 +103,12 @@ This log records incidents visible in the repository history or active session o
 
 ## Warnings that are not confirmed bugs
 
-- On the final test run, Node emitted `MODULE_TYPELESS_PACKAGE_JSON` while using `--experimental-strip-types`, saying it reparsed TypeScript as ES modules. All 11 tests passed. This is a test-runtime/performance warning, not evidence of wrong cost results. No package-wide module-mode change was made because that could affect Next.js configuration/runtime behavior.
+- On the Day 6 test runs, Node emitted `MODULE_TYPELESS_PACKAGE_JSON` while using `--experimental-strip-types`, saying it reparsed TypeScript as ES modules. The earlier suite had 20 passing tests and the post-fix suite has 24 passing tests. This is a test-runtime/performance warning, not evidence of wrong cost results. No package-wide module-mode change was made because that could affect Next.js configuration/runtime behavior.
 - The toolchain's experimental TypeScript stripping is explicitly enabled in `package.json`'s `test` script. No test dependency was added.
 
 ## Incorrect assumptions caught during development
 
+- On 2026-12-27, Codex initially misread the intake UI's truthiness check and said an inferred zero share would hide its badge. The value is stored as the non-empty string `"0"`, which is truthy in JavaScript, so the badge was already visible. Codex corrected the explanation and removed the false bug entry; the code now uses an explicit empty-string check for clarity. This was an AI review mistake, not an application defect or owner testing incident.
 - The two Day 5 test assumptions above were wrong: cache savings were not a fixed amount independent of model selection, and a DeepSeek baseline did not imply all optimized traffic stayed on DeepSeek.
 - The model-tier scores are heuristic planning filters, not benchmark-derived quality facts. `MODEL_TIERS.md` records this limitation; do not present them as measured rankings.
 - The default 80% route split and the 20% Meterline discount are scenario assumptions, not observed traffic or a real provider offer.

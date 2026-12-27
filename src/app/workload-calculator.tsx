@@ -9,6 +9,7 @@ import {
   type WorkloadTask,
 } from "@/data/pricing";
 import { calculateWorkloadOptimization } from "@/lib/optimization";
+import IntakePanel from "@/app/intake-panel";
 import {
   STORAGE_KEY,
   SYNTHETIC_WORKLOAD,
@@ -136,17 +137,17 @@ export default function WorkloadCalculator() {
         </div>
 
         <div className="summary-grid">
-          <article className="summary-card summary-card-primary">
+          <article className="summary-card summary-card-current">
             <span className="summary-label">Current monthly cost</span>
             <strong>{currency(total.current)}</strong>
             <small>Annualized: {currency(total.current * 12)}</small>
           </article>
-          <article className="summary-card">
-            <span className="summary-label">Provider optimizations</span>
+          <article className="summary-card summary-card-optimized">
+            <span className="summary-label">Optimized monthly cost</span>
             <strong>{currency(total.provider)}</strong>
             <small>Model choice, route split, cache and batch assumptions</small>
           </article>
-          <article className="summary-card">
+          <article className="summary-card summary-card-meterline">
             <span className="summary-label">With fictional Meterline scenario</span>
             <strong>{currency(total.meterline)}</strong>
             <small>Annual savings: {currency(total.annualSavings)}</small>
@@ -167,6 +168,11 @@ export default function WorkloadCalculator() {
             <button className="button button-dark" type="button" onClick={startAddWorkload}><span aria-hidden="true">＋</span> Add workload</button>
           </div>
         </div>
+
+        <IntakePanel
+          onSave={(value) => setWorkloads((current) => [...current, { id: crypto.randomUUID(), ...value }])}
+          onManual={startAddWorkload}
+        />
 
         <div className="table-card">
           <div className="workload-table-wrap">

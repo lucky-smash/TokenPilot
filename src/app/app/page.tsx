@@ -18,8 +18,8 @@ export default function AppDashboard() {
 
         <div className="workspace-label">COST PLANNING</div>
         <nav className="app-nav" aria-label="Application navigation">
-          <a className="app-nav-link active" href="#overview"><span aria-hidden="true">◫</span> Overview</a>
-          <a className="app-nav-link" href="#workloads"><span aria-hidden="true">▤</span> Workloads</a>
+          <a className="app-nav-link active" href="#overview">Overview</a>
+          <a className="app-nav-link" href="#workloads">Workloads</a>
         </nav>
 
         <div className="sidebar-bottom">
