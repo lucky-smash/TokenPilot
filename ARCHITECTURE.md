@@ -2,7 +2,7 @@
 
 ## Current setup
 
-Next.js App Router, React, TypeScript, Tailwind CSS, and ESLint. `src/app/page.tsx` is the public landing page. `src/app/app/page.tsx` renders the dashboard shell and imports `src/app/workload-calculator.tsx`, a Client Component because it uses React state for editable workload inputs. The price catalogue is typed static data. Browser workload rows are stored in localStorage on the current device; no backend or cross-device synchronization exists.
+Next.js App Router, React, TypeScript, Tailwind CSS, and ESLint. `src/app/page.tsx` is the public landing page. `src/app/app/page.tsx` renders the dashboard shell and imports `src/app/workload-calculator.tsx`, a Client Component because it uses React state for editable workload inputs. The price catalogue is typed static data. Workload rows remain in localStorage on the current device; report snapshots and separate lead records can use the server-only Supabase REST API after project setup.
 
 ## System diagram
 
@@ -22,11 +22,17 @@ Public visitor → `/` landing page → `/app` dashboard
                                     ↓ disjoint model/routing/cache/batch cohorts
                                     provider estimate → assumed Meterline 20%
                                     ↓ per-line alternatives, savings and totals
+                                    ↓ lead form → `/api/reports`
+                                    ↓ atomic Supabase report + lead insert
+                                    ↓ Resend transactional email with `/r/{uuid}`
+                    `/r/{uuid}` → server-only report snapshot lookup
 ```
 
-## Planned data flow
+## MVP-5 source data flow
 
-The optional intake sends the text to a server-only Next.js route. The route calls one fixed Gemini free-tier model for extraction only, validates the returned shape against the catalogue and allowed enums, then returns a draft. The browser marks extracted values, leaves missing values empty, and requires the user to review and confirm each workload before it is added. Only accepted structured workloads and the existing calculator inputs are saved in localStorage; the source description is not saved. The deterministic optimizer receives an ordinary validated workload and performs all price math and recommendations. No account, backend, public report, or cross-device persistence exists.
+The optional intake sends text to a server-only Next.js route. The route first consumes a shared per-IP limit and reserves the worst-case Gemini request amount in Supabase; if either check is unavailable, the AI request fails closed and the UI keeps manual input available. Gemini extracts fields only; server validation and user review occur before localStorage is updated. The source description is not saved. Cost math stays in `calculateWorkloadOptimization`.
+
+After results, the lead form sends only the email, optional company/role/monthly-spend band, consent, and structured workload rows to `/api/reports`. The server validates the body, recomputes the report deterministically, removes custom workload names and all lead details from the public snapshot, and inserts the report snapshot and PII in separate tables in one database transaction. Tables have RLS enabled and no browser-facing policies; the service-role key is read only on the server. Resend is called only after the database transaction succeeds. The email API response is described as accepted, not delivered. If email sending is unavailable or rejected, the API returns the real saved link and says the message was not accepted. Public `/r/{uuid}` pages fetch only the sanitized report snapshot.
 
 ## Deterministic estimate order and limits
 
@@ -40,10 +46,10 @@ Next.js provides page routing and server-side route handlers in one TypeScript p
 
 ## Cost and latency bounds
 
-The route accepts at most 4,000 JavaScript string characters; the assignment asks for a maximum input length but gives no numeric value, so 4,000 is our chosen limit. It times out after 12 seconds, allows five requests per IP per minute and 50 requests per process per UTC day, and uses only `gemini-3.5-flash-lite`, whose official pricing page lists free-tier input and output as free. The API key belongs in ignored `.env.local` and must be created in a free project without billing; no paid model or fallback is configured. Gemini documents free-tier content use for product improvement, so the UI warns users not to send private or confidential data. Missing key, invalid output, provider errors, timeout, and rate limits all return clear manual-entry fallback messages.
+The intake route accepts at most 4,000 JavaScript string characters, uses only `gemini-3.5-flash-lite`, and times out after 12 seconds. Its five-per-IP-per-minute limiter and daily spend counter are atomic PostgreSQL RPCs, shared across instances. Each generation attempt reserves $0.50 before the provider call. That exceeds the calculated $0.4784128 theoretical maximum at the current official standard rates, using Gemini's documented 1,048,576 input and 65,536 output token model limits. The database has a $5/day UTC cap, so at most ten worst-case reservations are accepted per day. Reservations are never refunded, including timeout/provider failure, to keep the cap conservative. No retries, grounding, or extra tools are enabled. Google's Free tier currently lists text input and output as free, but the application still tracks this paid-rate equivalent; use an unbilled project and do not enable billing. The model pricing and limit should be reviewed if Google changes either.
 
-The counters are in-memory because this feature is currently for local development and user verification. They reset on process restart and are not shared between multiple server instances, so they do **not** remain effective as a per-IP limiter or hard daily spend cap in serverless deployment. Do not publicly deploy this route until rate-limit and daily-budget counters are backed by shared durable storage. Free-tier access is project-dependent; if Google does not offer free access to the selected model, the app falls back to manual input rather than billing or switching providers. The code cannot inspect whether a configured Google project has billing enabled; using an unbilled project is a required operator step, not a software-enforced guarantee.
+The Supabase storage and Resend sender still require owner-provided project setup and credentials. If shared controls are unavailable, the AI route fails closed to manual entry. Report data persists only after the Supabase migration has been applied. Supabase Free can pause after a week of inactivity and does not include automatic backups. Resend Free is limited to 3,000 emails/month and 100/day and requires a verified sending domain to send beyond the account owner's test address. Price-alert interest is stored, but automated provider-price monitoring is not implemented. Free-tier/no-billing status is an operator responsibility; the code does not inspect Google billing configuration.
 
 ## At 10,000 reports/day
 
-Not yet designed. Revisit persistence, cache strategy, queueing, observability, and shared rate-limit state using actual workload data before claiming a scale design.
+Not yet designed. The free Supabase tier and Resend quotas are prototype-scale only. Revisit retention, database backups, email quotas, queueing, observability, and shared rate-limit state using actual workload data before claiming a 10,000-reports/day scale design.

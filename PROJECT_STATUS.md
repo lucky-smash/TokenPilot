@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-27
 **Current development day:** Day 6 — 2026-12-27 (hours and reflection not finalized)
-**Next development day:** Day 6 — prioritize assignment MVP-4 through MVP-6 and submission blockers
+**Next development day:** Day 6 — complete remaining MVP-6 share metadata, verify external setup when available, then finish mandatory submission blockers
 **Assignment deadline:** release date + 6 days at 11:59 PM IST. The PDF omits the release date; verify it from the original assignment communication.
 
 ## Current progress
@@ -25,7 +25,7 @@ Lakshit estimates that SolutionBowl has operated for about 10 years and has 60�
 
 ## Exact next task
 
-MVP-4 result presentation is implemented in code and is awaiting owner browser verification. Next, implement MVP-5: a free-tier durable backend, lead capture after results, transactional report email/link, and shared rate-limit plus hard daily spend controls. Confirm free-tier limits before selecting services; do not enable paid billing. MVP-2's live key eligibility, detailed positive edit/save flow, and fallback browser checks remain unverified, and exhaustive manual testing is deferred until mandatory feature implementation is complete.
+MVP-5 source implementation is complete but not operationally verified: apply the Supabase migration, configure server-only project credentials and HMAC secret, then test shared limits and persistence. Resend needs a sending key and a verified domain for arbitrary recipients. MVP-6 still needs dynamic Open Graph image and Twitter/X metadata. Do not claim live persistence, email, or external API results without running them against configured services.
 
 Historical debugging incidents and evidence limits are documented in `DEBUGGING_LOG.md`. It distinguishes application type errors and test expectation mistakes from setup/network permission issues, and records where original command transcripts were not retained.
 
@@ -48,27 +48,30 @@ Pre-dashboard tests, reported by Lakshit: original single-row baseline $100/mont
 - `src/data/pricing.ts`: 19 current priced entries for six providers, task score vectors, cache/batch fields, and source/date metadata. DeepSeek has two verified distinct direct API model IDs; its third tier is explicitly unsupported.
 - `src/lib/optimization.ts`: deterministic current/annual cost, quality-qualified alternatives, disjoint route/downgrade cohorts, separate cache/batch cohorts, and a final fictional Meterline 20% estimate. Cache write/refresh and Google explicit cache storage fees are excluded because retention/write frequency inputs are absent.
 - `src/lib/workload.ts`: typed workload shape and defensive localStorage parsing. Workloads persist in this browser only; there is no account or backend.
-- `src/lib/intake.ts`: AI response schema validation, strict field allowlist, 4,000-character input limit, Gemini model/schema constants, and process-local IP/daily request limiter. Counts and percentages are bounded before they can enter the workload editor.
+- `src/lib/intake.ts`: AI response schema validation, strict field allowlist, 4,000-character input limit, and Gemini model/schema constants. Counts and percentages are bounded before they can enter the workload editor.
 - `src/app/api/workload-intake/route.ts`: server-only Gemini call, 12-second timeout, missing-key/provider/invalid-response fallbacks. It never calls the cost engine.
 - `src/app/intake-panel.tsx`: optional text input, privacy warning, field-level inferred markers, blank unknowns, user review/confirmation, and manual-input fallback. The accepted workload flows into the existing dashboard/localStorage.
 - The intake route, response validator, prompt, and review UI were AI-implemented in this session. Lakshit independently inspected and explained the nullable-field validation bug, then manually reported the unrelated, relevant-but-incomplete, and ambiguous regression scenarios passing. The positive detailed review/edit/save flow and other fallback checks remain pending.
 - `src/app/workload-calculator.tsx`: AI-assisted form editor and result display. Lakshit reported passing Day 5 checks for cost scenarios, persistence, negative-input validation, and reset. The saved screenshot covers the 100% batch case. Mobile behavior for the new editor is not included in the latest Day 5 manual results.
 - `MODEL_TIERS.md` documents provider-backed placements and where engineering judgment was used. Scores are planning tiers, not benchmark results.
 - `src/app/page.tsx`, `src/app/app/page.tsx`, and `src/app/globals.css`: AI-assisted public landing page/dashboard shell/responsive styles. Routes responded with HTTP 200 on Dec 24; Lakshit reports that the mobile layout passed manual review on Dec 25.
-- MVP-4 now includes an aggregated monthly savings contribution chart, deterministic per-workload recommendation/reason, top-three alternatives with price/tier/trade-off, the >$1,000 Meterline scenario callout, and a disabled price-alert CTA for low-savings/already-efficient cases. The CTA is not a signup and is reserved for MVP-5 integration. MVP-5 report storage/lead capture/email/shared controls and MVP-6 sharing remain unimplemented. The three reported intake regression scenarios do not verify the full live Gemini review/edit/save flow.
+- MVP-4 includes an aggregated monthly savings contribution chart, deterministic per-workload recommendation/reason, top-three alternatives with price/tier/trade-off, the >$1,000 Meterline scenario callout, and a price-alert CTA connected to the lead form.
+- MVP-5 source includes validation, server-only Supabase REST access, an atomic report/lead RPC, HMAC-hashed per-IP counters, a worst-case daily Gemini budget reservation, public sanitized report links, and Resend transactional email handling. Supabase/Resend account setup is still required, so persistence/email are not yet operationally verified. Supabase Free can pause when inactive; Resend requires a verified domain for non-owner recipients.
+- Price-alert interest can be stored after consent, but automated provider-price monitoring is not implemented. MVP-6 still needs dynamic Open Graph imagery and Twitter/X metadata. The three reported intake regression scenarios do not verify the full live Gemini review/edit/save flow.
 - No implementation was interrupted midway. The new editor's reported functional checks passed; its behavior still warrants Lakshit's code walkthrough and the submitted screenshot coverage is incomplete.
 
 ## Assignment requirements snapshot
 
 - MVP-1: partial — 19 models across six providers, required input fields, multi-workload forms, and local persistence are implemented and the reported manual workload scenarios passed. DeepSeek has only two sourced direct models; its third tier is unavailable.
-- MVP-2: structured extraction, validation, review/edit flow, privacy warning, manual fallback, timeout/missing-key/provider-quota handling, and the 4,000-character input choice are implemented. Automated tests and three owner-reported regression scenarios (unrelated, relevant-incomplete, and ambiguous text) pass. Full positive edit/save and additional fallback browser checks remain pending. The per-IP and daily request counters are in-memory and not shared across serverless instances, so the assignment's deployed abuse-protection/hard daily spend-cap requirement is not complete. The configured key's free-tier/no-billing project status has not been verified.
+- MVP-2: structured extraction, validation, review/edit flow, privacy warning, manual fallback, timeout/missing-key/provider-quota handling, and the 4,000-character input choice are implemented. Automated tests and three owner-reported regression scenarios pass. Full positive edit/save and additional fallback browser checks remain pending. The route now calls shared Supabase per-IP and daily-budget RPCs, but those controls need external project configuration and integration verification. The configured Gemini key's no-billing project status is not verified.
 - MVP-3: partial — optimization engine is implemented, all automated checks pass, and Lakshit manually checked the reported baseline, routing, caching, batch, request scaling, and zero-request scenarios. Unsupported batch/cache details and heuristic tiers remain documented; these checks do not validate external price accuracy or model quality.
-- MVP-4: partial — chart, per-workload recommendation/reason, top-three prices/tiers/trade-offs, >$1,000 Meterline message, and a disabled low-savings price-alert offer are present in code; owner browser verification and actual alert signup (MVP-5 backend dependency) remain.
-- MVP-5–6: not implemented.
+- MVP-4: implemented in source. The low-savings offer now opens a lead form and records price-alert interest after consent; owner browser verification remains pending.
+- MVP-5: implementation is in source, pending Supabase migration/configuration and Resend API/domain setup plus live integration verification. Shared rate limit is five requests/minute for intake and five/hour for report submissions per HMAC-hashed IP. The UTC daily LLM cap reserves $0.50 per attempt, at most 10 reservations/day; reservations are not refunded.
+- MVP-6: sanitized UUID report route exists; dynamic Open Graph image and Twitter/X card metadata remain.
 - Customer interviews: 0/3 fully documented qualifying interviews. One 10-minute discussion happened; written answers are pending.
-- The automated suite has 27 passing tests (14 optimizer/persistence/recommendation plus 13 intake/guard tests). MVP-4 lint, typecheck, and production build also passed on 2026-12-27. CI, deployment, Lighthouse, final evidence, GTM, unit economics, remaining submission content, and final submission remain pending. The new result presentation has not been manually browser-verified.
-- Git commits span Dec 22–26 (five distinct days). `cc6fe9c` is local and `main` was one commit ahead of `origin/main` after the checkpoint; no push was authorized. The exact assignment release/deadline date remains unverified in the supplied PDF.
+- The automated suite count and current lint/typecheck/build results are recorded in `TESTS.md`. Supabase SQL/RPC integration, live Resend delivery, MVP-4/5/6 browser flows, CI, deployment, Lighthouse, final evidence, GTM, unit economics, remaining submission content, and final submission remain pending.
+- Git commits span Dec 22–26 (five distinct days). `e08bd35` is the safe local MVP-4 checkpoint and is not pushed; current MVP-5 changes are uncommitted. The exact assignment release/deadline date remains unverified in the supplied PDF.
 
 ## Git handover
 
-Before Day 6 implementation, local `main` and `origin/main` both pointed to `9080ec8`. The prior unrelated `CUSTOMER_CONVERSATIONS.md` edit was already uncommitted and has been preserved. Day 6 implementation and documentation changes are currently uncommitted; no commit or push has been made. The latest checked history includes Dec 22–26 commit dates. Recheck status/history before any checkpoint; no push was authorized by the current feature approval.
+The safe local MVP-4 checkpoint is `e08bd35` (`feat: complete deterministic MVP-4 results`), not pushed. MVP-5 application and documentation work is uncommitted. Recheck Git status and secret scans before staging. No push was authorized.

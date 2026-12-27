@@ -31,8 +31,11 @@
 8. Negative, fractional, unsafe, and non-finite token/request counts are rejected.
 9. Unsupported task/quality values and out-of-range shares are rejected.
 10. Workload count is constrained to 1–10 lines when classified as a workload.
-11. Per-IP rate limiting allows five calls per minute and isolates IPs.
-12. The process daily request limit blocks request 51 and resets at UTC midnight.
+11. The maximum Gemini request reservation rounds above the documented maximum model-token cost.
+12. Ten worst-case reservations fit under the $5 daily cap; the next reservation is denied.
+13. Budget boundary and invalid reservation values are rejected by the pure budget helper.
+
+`tests/lead.test.mts` validates normalized email, optional lead fields, spend-band/intent/consent, unexpected fields, text and workload-count bounds, and sanitized public report snapshots. Snapshot tests assert private fields and extra keys are rejected and public JSON omits email, company, role, and custom workload names.
 
 Run all tests with `npm test` (Node's built-in test runner with experimental TypeScript stripping; no test dependency was added). These tests validate the LLM response parser and input guard in code; they do not prove external Gemini availability or model extraction quality.
 
@@ -47,6 +50,10 @@ Verified on 2026-12-27 after MVP-2 code changes: `npm run lint` passed, `npm run
 After the unrelated-intake fix on 2026-12-27, `npm test` passed all 24 tests (0 failed), `npm run lint` passed, `npm run typecheck` passed, and `npm run build` passed. Node again emitted the existing `MODULE_TYPELESS_PACKAGE_JSON` warning during tests. Lakshit separately reported all three regression scenarios in the manual table below as passing. These automated checks do not verify live Gemini classification or browser behavior, and broader edit/save/fallback checks remain pending.
 
 After the MVP-4 result-presentation implementation on 2026-12-27, `npm test` passed all 27 tests (0 failed), `npm run lint` passed, `npm run typecheck` passed, and `npm run build` passed. Three automated tests cover recommendation choices; no automated or manual result claims visual browser behavior. Manual browser verification remains pending.
+
+After MVP-5 implementation on 2026-12-27, `npm run build` completed successfully. The app compiled and Next.js completed its production route collection. The build does not connect to external Supabase or Resend services.
+
+After MVP-5 source implementation on 2026-12-27: `npm test` passed **31 tests, 0 failed**; `npm run lint` passed; `npm run typecheck` passed; `npm run build` passed. The production build listed `/`, `/app`, dynamic `/api/reports`, dynamic `/api/workload-intake`, and dynamic `/r/[reportId]`. Node emitted its existing `MODULE_TYPELESS_PACKAGE_JSON` warnings under TypeScript stripping. These checks cover local validation and deterministic calculation only. They do not apply or execute the Supabase migration, test concurrent database RPC behavior, contact Resend, confirm inbox delivery, or verify report links with configured credentials. No live database/email call or exhaustive MVP-4/5/6 browser test is claimed.
 
 ## Day 5 manual browser checks — 2026-12-26
 
@@ -80,4 +87,4 @@ Lakshit manually reported the following three regression scenarios as passed on 
 | Relevant but incomplete | “We use OpenAI for customer support automation.” | The app extracted a workload name, inferred Chat, left unknown fields blank, and kept Save disabled. |
 | Ambiguous input | “I use AI sometimes for my work.” | The app requested more context and did not generate an irrelevant workload. |
 
-The results above are owner-reported manual tests, separate from Codex-authored automated tests. Other browser checks remain pending: verify a detailed valid description can be reviewed/edited and saved; privacy warning; local persistence after accepted input; manual fallback; and provider/network failure feedback. Confirm the configured project remains on eligible Gemini Free tier without linked Cloud Billing; do not enable billing. If separately verifying missing-key fallback, blank `GEMINI_API_KEY` in `.env.local`, restart the server, submit a short description, and expect “AI intake is not configured” with manual input available; restore the local key afterward. The in-memory per-IP and daily request limits are process-local and are not a reliable serverless-wide rate or spend cap.
+The results above are owner-reported manual tests, separate from Codex-authored automated tests. Other browser checks remain pending: verify a detailed valid description can be reviewed/edited and saved; privacy warning; local persistence after accepted input; manual fallback; and provider/network failure feedback. Confirm the configured project remains on eligible Gemini Free tier without linked Cloud Billing; do not enable billing. If separately verifying missing-key fallback, blank `GEMINI_API_KEY` in `.env.local`, restart the server, submit a short description, and expect “AI intake is not configured” with manual input available; restore the local key afterward. Shared per-IP and daily-budget controls now call atomic Supabase RPCs, but they remain unverified until the migration and server configuration are applied.

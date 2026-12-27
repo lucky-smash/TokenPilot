@@ -1,11 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  IntakeRateLimiter,
   MAX_INTAKE_CHARACTERS,
   parseGeminiIntake,
   validateIntakeText,
 } from "../src/lib/intake.ts";
+import {
+  canReserveDailyLlmBudget,
+  DAILY_LLM_CAP_MICROS,
+  GEMINI_WORST_CASE_REQUEST_USD,
+  MAX_GEMINI_REQUEST_RESERVATION_MICROS,
+} from "../src/lib/llm-budget.ts";
 
 function row(overrides: Record<string, unknown> = {}) {
   return {
@@ -98,20 +103,14 @@ test("workload classification accepts one to ten workload lines", () => {
   assert.equal(result?.workloads.length, 2);
 });
 
-test("per-IP rate limit allows five requests per minute and isolates addresses", () => {
-  const limiter = new IntakeRateLimiter();
-  for (let index = 0; index < 5; index += 1) assert.equal(limiter.take("ip-a", 1_000 + index), "allowed");
-  assert.equal(limiter.take("ip-a", 2_000), "ip_limit");
-  assert.equal(limiter.take("ip-b", 2_000), "allowed");
-  assert.equal(limiter.take("ip-a", 62_000), "allowed");
+test("conservative Gemini budget reservation exceeds the model's documented maximum request cost", () => {
+  assert.ok(GEMINI_WORST_CASE_REQUEST_USD < MAX_GEMINI_REQUEST_RESERVATION_MICROS / 1_000_000);
+  assert.equal(DAILY_LLM_CAP_MICROS / MAX_GEMINI_REQUEST_RESERVATION_MICROS, 10);
 });
 
-test("daily limit allows at most fifty requests and resets at UTC date change", () => {
-  const limiter = new IntakeRateLimiter();
-  const beforeMidnightUtc = Date.UTC(2026, 11, 27, 23, 59, 0);
-  for (let index = 0; index < 50; index += 1) {
-    assert.equal(limiter.take(`ip-${index}`, beforeMidnightUtc + index), "allowed");
-  }
-  assert.equal(limiter.take("another-ip", beforeMidnightUtc + 100), "daily_limit");
-  assert.equal(limiter.take("another-ip", Date.UTC(2026, 11, 28, 0, 0, 0)), "allowed");
+test("daily budget checks reject concurrent overspend amounts and invalid counters", () => {
+  assert.equal(canReserveDailyLlmBudget(4_500_000, 500_000), true);
+  assert.equal(canReserveDailyLlmBudget(4_500_001, 500_000), false);
+  assert.equal(canReserveDailyLlmBudget(-1, 500_000), false);
+  assert.equal(canReserveDailyLlmBudget(0, 1.5), false);
 });

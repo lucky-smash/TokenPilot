@@ -4,7 +4,7 @@ TokenPilot is a free LLM cost-optimizer MVP for engineering teams that want to e
 
 ## Status
 
-Manual workload entry, local browser persistence, deterministic optimization, and optional Gemini intake are implemented. Gemini intake still needs owner-led browser verification with a free-tier key; deployment and remaining assignment deliverables are pending.
+Manual workload entry, local browser persistence, deterministic optimization, optional Gemini intake, result recommendations, report capture, public report pages, shared-limit source code, and email integration source are implemented. Supabase and Resend still require owner setup, so live storage/email are unverified; deployment and remaining assignment deliverables are pending.
 
 ## Project map
 
@@ -27,14 +27,14 @@ Use Node.js 22.12.0 or another version compatible with the pinned toolchain. Ins
 
 ## Environment variables
 
-For optional workload extraction, copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` to a key created for a Gemini API free-tier project with no Cloud Billing account linked. Do not add `NEXT_PUBLIC_` to this variable; it is read only by the server route. Keep the key in `.env.local`, which Git ignores. If Google requires billing to enable the project, stop and use manual input; TokenPilot has no paid model or provider fallback.
+For optional workload extraction and report capture, copy `.env.example` to `.env.local`. `GEMINI_API_KEY` must belong to an unbilled Gemini Free project. For report persistence, create a Supabase Free project, apply `supabase/migrations/202612270001_mvp5_reports_and_limits.sql`, and set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and a random `RATE_LIMIT_HMAC_SECRET` (at least 32 characters). For report email, set `RESEND_API_KEY` and `RESEND_FROM_EMAIL`; Resend requires a verified sender domain for recipients other than the account owner's test address. Set `REPORT_BASE_URL` to the public HTTPS origin before production. Keep every secret in ignored `.env.local`; never prefix server secrets with `NEXT_PUBLIC_`. No paid fallback is configured. On 2026-12-27, the official free pages listed Supabase Free as $0 with 500 MB database and Resend Free as $0 with 3,000 emails/month and 100/day; see `PRICING_SOURCES.md` for source links and limitations.
 
 Gemini free-tier descriptions are sent to Google, may be used to improve Google products, and may be read by human reviewers. Do not submit personal, confidential, or customer information. Manual entry remains available without a key.
 
 ## Decisions
 
-Trade-offs will be recorded as implementation decisions are made.
+Trade-offs: workloads in the calculator remain browser-local while emailed report snapshots are saved to Supabase; public report links are accessible to anyone holding the UUID link; report email is attempted only after persistence and “accepted” does not mean delivered; daily Gemini spending reserves a conservative amount and never refunds failed attempts; free-tier Supabase/Resend limits are prototype-scale and no paid fallback is enabled.
 
 ## Deployment
 
-Not deployed.
+Not deployed. Supabase Free may pause after one week of inactivity and does not provide automatic database backups. Resend Free currently allows 3,000 emails/month and 100/day. Stay within those free limits; never enable paid billing.

@@ -2,8 +2,6 @@ import { MODEL_PRICING, type QualityRequirement, type WorkloadTask } from "../da
 
 export const MAX_INTAKE_CHARACTERS = 4_000;
 export const GEMINI_MODEL = "gemini-3.5-flash-lite";
-export const MAX_REQUESTS_PER_IP_PER_MINUTE = 5;
-export const MAX_REQUESTS_PER_DAY = 50;
 
 export interface ExtractedWorkload {
   name: string | null;
@@ -84,32 +82,6 @@ export function parseGeminiIntake(raw: unknown, sourceText: string): ParsedGemin
   }
   if (result.workloads.length !== 0) return null;
   return { classification: result.classification, evidence: result.evidence, workloads: [] };
-}
-
-/** Process-local protection for development. A deployed multi-instance app needs shared durable counters. */
-export class IntakeRateLimiter {
-  private readonly requestsByIp = new Map<string, number[]>();
-  private dailyCount = 0;
-  private day = new Date().toISOString().slice(0, 10);
-
-  take(ip: string, now = Date.now()): "allowed" | "ip_limit" | "daily_limit" {
-    const day = new Date(now).toISOString().slice(0, 10);
-    if (day !== this.day) {
-      this.day = day;
-      this.dailyCount = 0;
-      this.requestsByIp.clear();
-    }
-    if (this.dailyCount >= MAX_REQUESTS_PER_DAY) return "daily_limit";
-    const recent = (this.requestsByIp.get(ip) ?? []).filter((time) => now - time < 60_000);
-    if (recent.length >= MAX_REQUESTS_PER_IP_PER_MINUTE) {
-      this.requestsByIp.set(ip, recent);
-      return "ip_limit";
-    }
-    recent.push(now);
-    this.requestsByIp.set(ip, recent);
-    this.dailyCount += 1;
-    return "allowed";
-  }
 }
 
 export const GEMINI_RESPONSE_SCHEMA = {

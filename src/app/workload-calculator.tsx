@@ -10,7 +10,9 @@ import {
 } from "@/data/pricing";
 import { calculateWorkloadOptimization } from "@/lib/optimization";
 import { qualityTierLabel, recommendModel } from "@/lib/recommendation";
+import type { LeadIntent } from "@/lib/lead";
 import IntakePanel from "@/app/intake-panel";
+import LeadCapture from "@/app/lead-capture";
 import {
   STORAGE_KEY,
   SYNTHETIC_WORKLOAD,
@@ -63,6 +65,7 @@ export default function WorkloadCalculator() {
   const [storageReady, setStorageReady] = useState(false);
   const [draft, setDraft] = useState<WorkloadValues | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [leadIntent, setLeadIntent] = useState<LeadIntent>("report");
 
   useEffect(() => {
     const saved = parseStoredWorkloads(window.localStorage.getItem(STORAGE_KEY));
@@ -228,8 +231,10 @@ export default function WorkloadCalculator() {
                 {" "}A price-drop alert signup is planned with MVP-5; no email is collected here yet.
               </p>
             </div>
-            <button className="button button-light" type="button" disabled aria-describedby="price-alert-status">Price alerts coming soon</button>
-            <span className="sr-only" id="price-alert-status">Signup is not available yet.</span>
+            <button className="button button-light" type="button" onClick={() => {
+              setLeadIntent("price_alert");
+              document.getElementById("lead-capture")?.scrollIntoView({ block: "start" });
+            }}>Request a price-drop alert</button>
           </aside>
         )}
       </section>
@@ -338,6 +343,8 @@ export default function WorkloadCalculator() {
             </article>
           ))}
         </div>
+
+        <LeadCapture workloads={workloads} intent={leadIntent} onIntentChange={setLeadIntent} />
 
         {draft && (
           <form className="editor-card" onSubmit={saveWorkload} aria-labelledby="editor-title">

@@ -74,6 +74,32 @@ The catalogue assigns each model a task-fit score from 1 to 3. The dashboard lab
 
 The chart adds the existing `result.savings` values across workloads and draws one bar for each optimizer lever. It does not recalculate cost. The model-only alternative prices are shown separately from the combined provider and fictional Meterline estimates, so an alternative’s price is not presented as if cache, batch, routing, or the Meterline assumption were already included.
 
-### Why is the price-alert button disabled?
+### How does the price-alert offer work?
 
-The low-savings or already-efficient message is part of MVP-4, but the assignment requires MVP-5 backend storage and lead handling for a real signup. The disabled button tells users the offer is planned without collecting an email or pretending a signup succeeded. It can be connected when that backend exists.
+When savings are low or the workload is already efficient, the button opens the lead form with `intent: "price_alert"`. A user must enter an email and consent before the server stores that intent. This records interest only; TokenPilot does not yet monitor provider prices or send later price-drop alerts.
+
+## MVP-5 persistence, privacy, and abuse controls
+
+### How does the report and lead save together?
+
+The browser sends form fields and structured workloads to `/api/reports`. The server validates them, recalculates the report using the existing deterministic optimizer, and calls one PostgreSQL function that inserts the sanitized public snapshot and private lead row in one transaction. If one insert fails, the transaction fails as a whole. Live database behavior still needs an applied migration and configured Supabase project.
+
+### Why are report data and lead details in separate tables?
+
+The public report needs model names, workload volumes, and cost estimates. It does not need the email, company, role, or spend band. Keeping the public snapshot separate makes the report page fetch only fields intended for sharing. The link is public to anyone who has it, so users are told this and must consent before saving.
+
+### How are rate limits shared between serverless instances?
+
+The server HMAC-hashes the request IP with a private secret, then calls a PostgreSQL function. The function atomically increments a fixed-window counter, so concurrent requests update the same database row. Raw IP addresses are not stored. This is source-level behavior until Supabase is configured and the migration is applied; forwarded-IP trust also depends on the hosting platform's proxy headers.
+
+### How does the daily $5 Gemini limit handle simultaneous calls?
+
+Before making a Gemini request, the server reserves $0.50 in a shared UTC-day database counter. A conditional atomic update refuses a reservation when it would exceed $5. The reservation is not refunded after a timeout or provider error, which may stop requests earlier but cannot undercount usage under the documented model-size and price assumptions. Ten maximum reservations fit in one day.
+
+### What does Resend's “accepted” status mean?
+
+It means Resend accepted the API request; it does not prove that the email reached an inbox. If Resend is unconfigured or rejects the message, the app still reports the actual saved report link and says email was not accepted. No successful delivery is claimed without provider evidence.
+
+### What remains outside the MVP-5 source implementation?
+
+Supabase account setup, applying the migration, server-only credentials and HMAC secret, plus Resend key and sender-domain setup are still required. The code has not been verified against a live database or email provider. Supabase Free can pause after inactivity and has no automatic backups; free quotas are prototype-scale. The application does not enable paid billing or a paid fallback.
