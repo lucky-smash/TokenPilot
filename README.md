@@ -60,7 +60,7 @@ Apply `supabase/migrations/202612270001_mvp5_reports_and_limits.sql` to the Supa
 
 ## Deployment
 
-The required GitHub Actions workflow is in `.github/workflows/ci.yml`. It runs lint, type-check, tests, and a production build on pushes and pull requests targeting `main`. GitHub Actions passed for commit `961cc5f363c920c8adb756b8296c4fa9315637ad` (run `52152321909`); any later commit needs its own check.
+The required GitHub Actions workflow is in `.github/workflows/ci.yml`. It runs lint, type-check, tests, and a production build on pushes and pull requests targeting `main`. GitHub Actions passed for commit `f4a8a6a4e1ea73993c49ff2e8fe79725bca53781` (run `52168568756`); later commits require their own check.
 
 The production URL is https://token-pilot-ydw7.vercel.app. On 2026-12-28, `/` and `/app` returned HTTP 200, while a known saved report displayed “report storage not configured” and its Open Graph image returned 404. Rotate any exposed provider keys, then verify Vercel Project Settings → Environment Variables contains valid server-only `SUPABASE_URL`, rotated `SUPABASE_SECRET_KEY`, `RATE_LIMIT_HMAC_SECRET` (32+ characters), and `REPORT_BASE_URL=https://token-pilot-ydw7.vercel.app`; redeploy and recheck a saved report. Keep Gemini on a no-billing eligible project. A Resend self-test is possible only after key rotation, using `onboarding@resend.dev` and the Resend account owner's address; arbitrary recipient delivery stays blocked until a domain is verified. No paid billing is required or authorized.
 

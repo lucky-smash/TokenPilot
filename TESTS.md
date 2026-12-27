@@ -129,8 +129,8 @@ The production landing page and calculator screenshots were captured from the pu
 
 Lighthouse 12.8.2 ran against the production `/app` route in mobile emulation on 2026-12-28. Scores: Performance **94**, Accessibility **96**, Best Practices **96**, SEO **100**. This is one observed run and scores can vary; the report-route Supabase configuration issue remains separate.
 
-GitHub Actions CI run `52152321909` passed for commit `961cc5f363c920c8adb756b8296c4fa9315637ad`. The documentation and screenshot changes in this checkpoint were made after that run; CI must run again on the new commit before claiming the current tree is remotely verified.
+GitHub Actions CI run `52168568756` passed for commit `f4a8a6a4e1ea73993c49ff2e8fe79725bca53781`.
 
 Resend was not called. Its onboarding sender may support a restricted self-test to the account owner's address after the exposed API key is rotated; sending to arbitrary recipients still requires a verified domain. No email delivery is claimed.
 
-After the submission documentation updates, ran `npm test`: **31 passed, 0 failed**; `npm run lint`: passed; `npm run typecheck`: passed; `npm run build`: passed. Node printed existing `MODULE_TYPELESS_PACKAGE_JSON` warnings during tests. This run verifies the current local tree only; GitHub Actions for the resulting commit still needs to complete.
+After the submission documentation updates, ran `npm test`: **31 passed, 0 failed**; `npm run lint`: passed; `npm run typecheck`: passed; `npm run build`: passed. Node printed existing `MODULE_TYPELESS_PACKAGE_JSON` warnings during tests. GitHub Actions then passed for the resulting commit as recorded above.
