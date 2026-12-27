@@ -59,3 +59,21 @@ For each workload, the app multiplies requests per month by average input or out
 ### Which costs can be missing from an early token-only estimate?
 
 An estimate may omit provider-specific cache writes or storage, network and infrastructure charges, taxes, discounts, and any usage that the user did not enter. TokenPilot documents unsupported levers and assumptions instead of pretending those amounts are known.
+
+## MVP-4 recommendations and result display
+
+### How does the dashboard make recommendations without asking Gemini?
+
+The workload goes to `calculateWorkloadOptimization`, which returns the current model, quality-qualified alternatives, costs, and savings. `recommendModel` in `src/lib/recommendation.ts` reads those results and applies simple rules: meet the selected task-fit tier first; among suitable alternatives, prefer the lower model-only estimate; otherwise keep the current model. This is ordinary TypeScript, so the same inputs give the same recommendation and no AI API call is made.
+
+### What does a “quality tier” mean here?
+
+The catalogue assigns each model a task-fit score from 1 to 3. The dashboard labels those scores Economy, Balanced, and High. They are planning labels based on the sources and judgment documented in `MODEL_TIERS.md`, not benchmark measurements or a promise that a model will perform well on a particular prompt.
+
+### How does the savings chart avoid changing or counting the math twice?
+
+The chart adds the existing `result.savings` values across workloads and draws one bar for each optimizer lever. It does not recalculate cost. The model-only alternative prices are shown separately from the combined provider and fictional Meterline estimates, so an alternative’s price is not presented as if cache, batch, routing, or the Meterline assumption were already included.
+
+### Why is the price-alert button disabled?
+
+The low-savings or already-efficient message is part of MVP-4, but the assignment requires MVP-5 backend storage and lead handling for a real signup. The disabled button tells users the offer is planned without collecting an email or pretending a signup succeeded. It can be connected when that backend exists.

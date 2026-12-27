@@ -9,6 +9,7 @@ import {
   type WorkloadTask,
 } from "@/data/pricing";
 import { calculateWorkloadOptimization } from "@/lib/optimization";
+import { qualityTierLabel, recommendModel } from "@/lib/recommendation";
 import IntakePanel from "@/app/intake-panel";
 import {
   STORAGE_KEY,
@@ -113,16 +114,40 @@ export default function WorkloadCalculator() {
     setEditingId(null);
   }
 
-  const rows = workloads.map((workload) => ({
-    workload,
-    result: calculateWorkloadOptimization(workload),
-  }));
+  const rows = workloads.map((workload) => {
+    const result = calculateWorkloadOptimization(workload);
+    return {
+      workload,
+      result,
+      recommendation: recommendModel(
+        result.currentModel,
+        result.alternatives,
+        workload.qualityRequirement,
+        TASK_LABELS[workload.task],
+      ),
+    };
+  });
   const total = rows.reduce((sum, { result }) => ({
     current: sum.current + result.currentMonthlyUsd,
     provider: sum.provider + result.providerOptimizedMonthlyUsd,
     meterline: sum.meterline + result.meterlineSimulatedMonthlyUsd,
     annualSavings: sum.annualSavings + result.annualSavingsUsd,
   }), { current: 0, provider: 0, meterline: 0, annualSavings: 0 });
+  const savingsByLever = [
+    { key: "modelDowngrade", label: "Model choice" },
+    { key: "routing", label: "Routing" },
+    { key: "caching", label: "Prompt caching" },
+    { key: "batching", label: "Batch" },
+    { key: "meterline", label: "Meterline assumption" },
+  ].map(({ key, label }) => ({
+    key,
+    label,
+    amount: rows.reduce((sum, { result }) => sum + result.savings[key as keyof typeof result.savings], 0),
+  }));
+  const largestLeverSaving = Math.max(0, ...savingsByLever.map(({ amount }) => amount));
+  const estimatedProviderSavings = total.current - total.provider;
+  const estimatedScenarioSavings = total.current - total.meterline;
+  const showPriceAlertOffer = estimatedProviderSavings < 50 || estimatedScenarioSavings < 50;
 
   return (
     <>
@@ -153,7 +178,60 @@ export default function WorkloadCalculator() {
             <small>Annual savings: {currency(total.annualSavings)}</small>
           </article>
         </div>
-        <p className="dashboard-assumption">Estimates use standard public token rates. Meterline is fictional; its 20% committed-capacity discount is an assignment assumption, not a provider offer.</p>
+        <p className="dashboard-assumption">All savings are estimates based on workload inputs and listed prices; they are not guaranteed. Meterline is fictional; its 20% committed-capacity discount is an assignment assumption, not a provider offer.</p>
+
+        <section className="savings-chart-card" aria-labelledby="savings-chart-title">
+          <div className="savings-chart-heading">
+            <div>
+              <p className="eyebrow">ESTIMATED MONTHLY CONTRIBUTION</p>
+              <h2 id="savings-chart-title">Savings by optimization lever</h2>
+              <p>These amounts come from the existing deterministic optimizer and add up to the Meterline scenario estimate.</p>
+            </div>
+            <strong>{currency(estimatedScenarioSavings)}<small>/month estimated</small></strong>
+          </div>
+          <ul className="savings-chart-list">
+            {savingsByLever.map(({ key, label, amount }) => {
+              const barWidth = largestLeverSaving > 0 ? (amount / largestLeverSaving) * 100 : 0;
+              return (
+                <li key={key}>
+                  <span>{label}</span>
+                  <div className="savings-chart-track" role="img" aria-label={`${label}: ${currency(amount)} estimated monthly savings`}>
+                    <span aria-hidden="true" style={{ width: `${barWidth}%` }} />
+                  </div>
+                  <strong>{currency(amount)}</strong>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {estimatedScenarioSavings > 1000 && (
+          <aside className="meterline-threshold-callout" aria-labelledby="meterline-callout-title">
+            <div>
+              <p className="eyebrow">ASSIGNMENT SCENARIO</p>
+              <h2 id="meterline-callout-title">Estimated savings exceed $1,000 per month</h2>
+              <p>The estimate includes Meterline’s fictional assumed 20% committed-capacity discount after provider optimizations. This is not a real offer or guaranteed saving.</p>
+            </div>
+            <strong>{currency(estimatedScenarioSavings)}<small>/month estimated</small></strong>
+          </aside>
+        )}
+
+        {showPriceAlertOffer && (
+          <aside className="price-alert-offer" aria-labelledby="price-alert-title">
+            <div>
+              <p className="eyebrow">LOW-SAVINGS SCENARIO</p>
+              <h2 id="price-alert-title">Want to hear when provider prices change?</h2>
+              <p>
+                {estimatedProviderSavings < 50
+                  ? "Provider-level savings are currently below $50/month, so this workload may already be cost-efficient under the modeled options."
+                  : "Estimated total savings are currently below $50/month."}
+                {" "}A price-drop alert signup is planned with MVP-5; no email is collected here yet.
+              </p>
+            </div>
+            <button className="button button-light" type="button" disabled aria-describedby="price-alert-status">Price alerts coming soon</button>
+            <span className="sr-only" id="price-alert-status">Signup is not available yet.</span>
+          </aside>
+        )}
       </section>
 
       <section className="workloads-section" id="workloads" aria-labelledby="workloads-title">
@@ -216,8 +294,14 @@ export default function WorkloadCalculator() {
         </div>
 
         <div className="optimization-results" aria-label="Per-workload optimization details">
-          {rows.map(({ workload, result }) => (
+          {rows.map(({ workload, result, recommendation }) => (
             <article className="optimization-card" key={`${workload.id}-results`}>
+              <section className="workload-recommendation" aria-label={`Recommendation for ${workload.name || "unnamed workload"}`}>
+                <p className="eyebrow">DETERMINISTIC RECOMMENDATION</p>
+                <h4>{recommendation.action === "switch" ? `Consider ${recommendation.model.name}` : recommendation.action === "keep" ? "Keep the current model" : "Review model availability"}</h4>
+                <p>{recommendation.reason}</p>
+                <small>Model-only monthly estimate: {currency(recommendation.model.monthlyCostUsd)}. It excludes routing, caching, batch, and Meterline scenario savings.</small>
+              </section>
               <div className="optimization-card-heading">
                 <div><p className="eyebrow">OPTIMIZATION ESTIMATE</p><h3>{workload.name || "Unnamed workload"}</h3></div>
                 <strong>{currency(result.annualSavingsUsd)} annual savings</strong>
@@ -230,16 +314,25 @@ export default function WorkloadCalculator() {
                 <div><span>Meterline assumption</span><strong>{currency(result.savings.meterline)}</strong><small>monthly</small></div>
               </div>
               <p className="optimization-summary">Provider estimate: {currency(result.providerOptimizedMonthlyUsd)}/month · with Meterline scenario: {currency(result.meterlineSimulatedMonthlyUsd)}/month · current: {currency(result.currentMonthlyUsd)}/month</p>
-              <h4>Suitable alternatives</h4>
+              <h4>Top model alternatives</h4>
+              <p className="alternative-note">Sorted by estimated model-only monthly cost. Task-fit tiers are catalogue estimates, not measured quality guarantees.</p>
               {result.alternatives.length ? (
-                <ul className="alternative-list">
-                  {result.alternatives.map((alternative) => (
+                <ol className="alternative-list">
+                  {result.alternatives.slice(0, 3).map((alternative) => {
+                    const fitChange = alternative.qualityScore - result.currentModel.qualityScore;
+                    const tradeoff = fitChange > 0
+                      ? "Higher catalogue task-fit than current model."
+                      : fitChange < 0
+                        ? "Lower catalogue task-fit, but still meets your selected tier."
+                        : "Same catalogue task-fit as current model.";
+                    return (
                     <li key={alternative.modelId}>
-                      <span><strong>{alternative.name}</strong><small>{PROVIDER_LABELS[alternative.provider as keyof typeof PROVIDER_LABELS]} · task fit {alternative.qualityScore}/3</small></span>
-                      <span>{currency(alternative.monthlyCostUsd)}/month</span>
+                      <span><strong>{alternative.name}</strong><small>{PROVIDER_LABELS[alternative.provider as keyof typeof PROVIDER_LABELS]} · {qualityTierLabel(alternative.qualityScore)} task-fit ({alternative.qualityScore}/3) · input ${alternative.inputUsdPerMillion}/M · output ${alternative.outputUsdPerMillion}/M</small><small>{tradeoff}</small></span>
+                      <strong>{currency(alternative.monthlyCostUsd)}<small>/month model-only estimate</small></strong>
                     </li>
-                  ))}
-                </ul>
+                    );
+                  })}
+                </ol>
               ) : <p className="editor-note">No different catalogue model meets this task’s selected quality floor.</p>}
               {result.warnings.map((warning) => <p className="optimization-warning" key={warning}>{warning}</p>)}
             </article>

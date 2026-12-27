@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { MODEL_PRICING } from "../src/data/pricing.ts";
 import { calculateWorkloadOptimization } from "../src/lib/optimization.ts";
+import { qualityTierLabel, recommendModel } from "../src/lib/recommendation.ts";
 import { parseStoredWorkloads, SYNTHETIC_WORKLOAD, type Workload } from "../src/lib/workload.ts";
 
 function workload(overrides: Partial<Workload> = {}): Workload {
@@ -22,6 +23,54 @@ test("baseline monthly cost uses per-million input and output token prices", () 
 test("high quality floor filters out models without 3/3 task fit", () => {
   const result = calculateWorkloadOptimization(workload({ qualityRequirement: "high" }));
   assert.ok(result.alternatives.every((model) => model.qualityScore === 3));
+});
+
+test("recommendation chooses a cheaper model that meets the selected task-fit tier", () => {
+  const result = calculateWorkloadOptimization(workload({
+    modelId: "gpt-6.3-astra",
+    qualityRequirement: "economy",
+  }));
+  const recommendation = recommendModel(result.currentModel, result.alternatives, "economy", "Chat");
+
+  assert.equal(recommendation.action, "switch");
+  assert.equal(recommendation.model.modelId, result.alternatives[0].modelId);
+  assert.ok(recommendation.model.monthlyCostUsd < result.currentModel.monthlyCostUsd);
+  assert.match(recommendation.reason, /meets the economy task-fit tier/);
+});
+
+test("recommendation prioritizes meeting the requested quality tier when current model is below it", () => {
+  const current = {
+    modelId: "economy-current", name: "Economy Current", provider: "openai", qualityScore: 1,
+    monthlyCostUsd: 1, inputUsdPerMillion: 0.1, outputUsdPerMillion: 0.5,
+  };
+  const highQualityAlternative = {
+    modelId: "high-fit", name: "High Fit", provider: "anthropic", qualityScore: 3,
+    monthlyCostUsd: 4, inputUsdPerMillion: 4, outputUsdPerMillion: 20,
+  };
+
+  const recommendation = recommendModel(current, [highQualityAlternative], "high", "Code generation");
+
+  assert.equal(recommendation.action, "switch");
+  assert.equal(recommendation.model.modelId, "high-fit");
+  assert.match(recommendation.reason, /current model is below the high task-fit tier/);
+});
+
+test("recommendation keeps the current model when no suitable alternative is cheaper", () => {
+  const current = {
+    modelId: "current", name: "Current", provider: "openai", qualityScore: 3,
+    monthlyCostUsd: 2, inputUsdPerMillion: 2, outputUsdPerMillion: 10,
+  };
+  const moreExpensive = {
+    modelId: "other", name: "Other", provider: "anthropic", qualityScore: 3,
+    monthlyCostUsd: 3, inputUsdPerMillion: 3, outputUsdPerMillion: 15,
+  };
+
+  const recommendation = recommendModel(current, [moreExpensive], "high", "Chat");
+
+  assert.equal(recommendation.action, "keep");
+  assert.equal(recommendation.model.modelId, "current");
+  assert.match(recommendation.reason, /no different suitable catalogue model is cheaper/);
+  assert.deepEqual([qualityTierLabel(1), qualityTierLabel(2), qualityTierLabel(3)], ["Economy", "Balanced", "High"]);
 });
 
 test("provider-specific cached input rate lowers only the repeated prefix estimate", () => {

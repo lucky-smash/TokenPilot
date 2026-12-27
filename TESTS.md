@@ -15,6 +15,9 @@
 9. Invalid stored model IDs, shares, and malformed JSON are rejected.
 10. Missing, malformed, and empty stored workload records are rejected.
 11. Unsupported tasks/quality values and invalid numeric inputs are rejected.
+12. Deterministic recommendation chooses a cheaper model that meets the requested task-fit tier.
+13. A current model below the requested tier is not preferred over a higher-cost alternative that meets the tier.
+14. The current model is retained when no suitable alternative is cheaper; quality tier labels map from the catalogue score.
 
 `tests/intake.test.mts` covers the MVP-2 extraction boundary:
 
@@ -42,6 +45,8 @@ Verified on 2026-12-24 after multi-workload and dashboard changes: `npm run lint
 Verified on 2026-12-27 after MVP-2 code changes: `npm run lint` passed, `npm run typecheck` passed, `npm test` passed all 20 tests (0 failed), and `npm run build` passed with static `/` and `/app` plus dynamic `/api/workload-intake`. Node emitted its existing `MODULE_TYPELESS_PACKAGE_JSON` warning while stripping TypeScript for tests. A key value is now present in `.env.local`, and `git check-ignore -v .env.local` confirmed the file is ignored. These checks did not make a live Google request; the key's project billing status and owner browser verification remain unverified.
 
 After the unrelated-intake fix on 2026-12-27, `npm test` passed all 24 tests (0 failed), `npm run lint` passed, `npm run typecheck` passed, and `npm run build` passed. Node again emitted the existing `MODULE_TYPELESS_PACKAGE_JSON` warning during tests. Lakshit separately reported all three regression scenarios in the manual table below as passing. These automated checks do not verify live Gemini classification or browser behavior, and broader edit/save/fallback checks remain pending.
+
+After the MVP-4 result-presentation implementation on 2026-12-27, `npm test` passed all 27 tests (0 failed), `npm run lint` passed, `npm run typecheck` passed, and `npm run build` passed. Three automated tests cover recommendation choices; no automated or manual result claims visual browser behavior. Manual browser verification remains pending.
 
 ## Day 5 manual browser checks — 2026-12-26
 
