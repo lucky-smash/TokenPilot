@@ -4,15 +4,16 @@ TokenPilot is a free LLM API cost-planning tool for engineering teams comparing 
 
 ## Current status
 
-Local report creation, Supabase persistence, public report loading, and persistence after browser refresh were manually verified on 2026-12-27. The shared report limit also returned its expected limit message after repeated submissions. Resend delivery is not verified and remains unavailable because no verified sending domain is configured. Production deployment is available at [https://token-pilot-ydw7.vercel.app](https://token-pilot-ydw7.vercel.app). The submission commit is pushed to `main`; confirm its Vercel deployment reaches Ready before treating these latest changes as live.
+Local report creation, Supabase persistence, public report loading, and persistence after browser refresh were manually verified on 2026-12-27. The shared report limit also returned its expected limit message after repeated submissions. Production root and `/app` returned HTTP 200 on 2026-12-28, but a saved report lookup currently shows a storage configuration error; production report persistence is not verified. Resend delivery is not verified. Without a verified domain, Resend's onboarding sender can only be used for a restricted self-test to the account owner, not arbitrary report recipients. The production URL is [https://token-pilot-ydw7.vercel.app](https://token-pilot-ydw7.vercel.app).
 
 ## Screenshots and demo
 
 - Verified batch scenario: [batch optimization screenshot](docs/screenshots/manual-testing/batch-100-percent.png).
-- Two additional assignment screenshots: pending owner capture; no files are claimed here.
+- Production landing page: [landing screenshot](docs/screenshots/manual-testing/production-landing-2026-12-28.png).
+- Production cost planner: [calculator screenshot](docs/screenshots/manual-testing/production-calculator-2026-12-28.png).
 - Demo video: pending owner recording and link.
 
-These are submission evidence blockers. The existing screenshots referenced in `TESTS.md` were not all available as repository files.
+Three screenshots are now present. The demo video remains an owner capture task.
 
 ## Quick start
 
@@ -44,8 +45,8 @@ Copy `.env.example` to ignored `.env.local`. Keep every credential server-side; 
 | `SUPABASE_SECRET_KEY` | Server-only Supabase Secret API key. Never expose it to a browser. |
 | `RATE_LIMIT_HMAC_SECRET` | Random server-only value of at least 32 characters for hashing IPs. |
 | `REPORT_BASE_URL` | Local: `http://127.0.0.1:3000`; deployment: the public HTTPS Vercel origin. |
-| `RESEND_API_KEY` | Optional server-only sending key. Leave unset while sender-domain setup is unavailable. |
-| `RESEND_FROM_EMAIL` | Address on a verified domain. Email delivery is unavailable until such a domain is configured. |
+| `RESEND_API_KEY` | Optional server-only sending key. Rotate any key exposed during setup before use. |
+| `RESEND_FROM_EMAIL` | For restricted self-test only, `onboarding@resend.dev` can send to the Resend account owner's address. Sending to other recipients requires a verified domain. |
 
 Apply `supabase/migrations/202612270001_mvp5_reports_and_limits.sql` to the Supabase project before enabling reports. Report snapshots are public to anyone with the link; lead information is stored separately. Resend acceptance would mean provider acceptance, not confirmed inbox delivery. No paid fallback is configured.
 
@@ -59,9 +60,9 @@ Apply `supabase/migrations/202612270001_mvp5_reports_and_limits.sql` to the Supa
 
 ## Deployment
 
-The required GitHub Actions workflow is in `.github/workflows/ci.yml`. It runs lint, type-check, tests, and a production build on pushes and pull requests targeting `main`. GitHub checks are not yet verified because the workflow has not run remotely.
+The required GitHub Actions workflow is in `.github/workflows/ci.yml`. It runs lint, type-check, tests, and a production build on pushes and pull requests targeting `main`. GitHub Actions passed for commit `961cc5f363c920c8adb756b8296c4fa9315637ad` (run `52152321909`); any later commit needs its own check.
 
-The production URL is https://token-pilot-ydw7.vercel.app. Before relying on the new deployment, rotate any provider keys exposed during local configuration, then add the required server variables (`GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `RATE_LIMIT_HMAC_SECRET`) in Vercel Project Settings → Environment Variables. Set `REPORT_BASE_URL` to `https://token-pilot-ydw7.vercel.app`. Keep Resend variables unset until a verified sender domain is available. No paid billing is required or authorized.
+The production URL is https://token-pilot-ydw7.vercel.app. On 2026-12-28, `/` and `/app` returned HTTP 200, while a known saved report displayed “report storage not configured” and its Open Graph image returned 404. Rotate any exposed provider keys, then verify Vercel Project Settings → Environment Variables contains valid server-only `SUPABASE_URL`, rotated `SUPABASE_SECRET_KEY`, `RATE_LIMIT_HMAC_SECRET` (32+ characters), and `REPORT_BASE_URL=https://token-pilot-ydw7.vercel.app`; redeploy and recheck a saved report. Keep Gemini on a no-billing eligible project. A Resend self-test is possible only after key rotation, using `onboarding@resend.dev` and the Resend account owner's address; arbitrary recipient delivery stays blocked until a domain is verified. No paid billing is required or authorized.
 
 ## Evidence and research limits
 

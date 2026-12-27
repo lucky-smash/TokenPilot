@@ -120,3 +120,17 @@ The first report submissions exposed configuration errors (a placeholder Supabas
 After updating Supabase REST authentication for current Secret API keys on 2026-12-27: `npm test` passed 31 tests (0 failed), `npm run lint` passed, `npm run typecheck` passed, and `npm run build` passed, including `/api/reports`, `/r/[reportId]`, and `/r/[reportId]/opengraph-image`. No live Supabase request was made because replacement credentials have not been configured.
 
 After local Supabase configuration and submission-readiness documentation updates on 2026-12-27: `npm test` passed **31 tests, 0 failed**; `npm run lint` passed; `npm run typecheck` passed; and `npm run build` passed. The build included the static landing/dashboard and dynamic report, API, and Open Graph image routes. Node emitted the existing `MODULE_TYPELESS_PACKAGE_JSON` warnings in the test runner. These local checks do not run GitHub Actions or verify Vercel deployment, social-crawler previews, Gemini's daily cap under concurrency, or Resend delivery.
+
+## Submission checkpoint — 2026-12-28
+
+Production was checked over HTTPS at `https://token-pilot-ydw7.vercel.app` using a fresh browser session. `/` returned HTTP 200 and `/app` returned HTTP 200. A malformed report UUID returned HTTP 404. A previously saved report path returned HTTP 200 but rendered the explicit “REPORT STORAGE NOT CONFIGURED” / “This report is temporarily unavailable” state; its Open Graph image route returned HTTP 404. This is a production configuration failure, not evidence that production report persistence works. The report ID is omitted here.
+
+The production landing page and calculator screenshots were captured from the public production URL on 2026-12-28 and visually inspected. See [production-landing-2026-12-28.png](docs/screenshots/manual-testing/production-landing-2026-12-28.png) and [production-calculator-2026-12-28.png](docs/screenshots/manual-testing/production-calculator-2026-12-28.png). Together with [batch-100-percent.png](docs/screenshots/manual-testing/batch-100-percent.png), the repository now contains three screenshots. No demo video has been recorded.
+
+Lighthouse 12.8.2 ran against the production `/app` route in mobile emulation on 2026-12-28. Scores: Performance **94**, Accessibility **96**, Best Practices **96**, SEO **100**. This is one observed run and scores can vary; the report-route Supabase configuration issue remains separate.
+
+GitHub Actions CI run `52152321909` passed for commit `961cc5f363c920c8adb756b8296c4fa9315637ad`. The documentation and screenshot changes in this checkpoint were made after that run; CI must run again on the new commit before claiming the current tree is remotely verified.
+
+Resend was not called. Its onboarding sender may support a restricted self-test to the account owner's address after the exposed API key is rotated; sending to arbitrary recipients still requires a verified domain. No email delivery is claimed.
+
+After the submission documentation updates, ran `npm test`: **31 passed, 0 failed**; `npm run lint`: passed; `npm run typecheck`: passed; `npm run build`: passed. Node printed existing `MODULE_TYPELESS_PACKAGE_JSON` warnings during tests. This run verifies the current local tree only; GitHub Actions for the resulting commit still needs to complete.

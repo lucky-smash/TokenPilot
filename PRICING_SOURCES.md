@@ -48,3 +48,9 @@ These limits were checked against official provider pages on 2026-12-27. They ar
 | Resend | Free plan listed at $0, 3,000 emails/month, 100 emails/day, and up to three domains. Sending to arbitrary recipients requires a verified domain; the onboarding sender is restricted to the account owner's address. | Selected for transactional report email. Requires an API key and sender identity; owner must verify a domain before sending reports to other addresses. | [Resend pricing](https://resend.com/pricing), [domain verification](https://resend.com/docs/dashboard/domains/introduction), [onboarding sender restriction](https://resend.com/docs/guides/neon-integration) |
 
 No paid plan, paid fallback, or billing enablement is part of this implementation. Free-tier quotas and account-level eligibility still require owner setup and verification.
+
+## Availability and email testing note — 2026-12-28
+
+DeepSeek's official [Models & Pricing](https://api-docs.deepseek.com/quick_start/pricing/) page and [List Models API](https://api-docs.deepseek.com/api/list-models/) were rechecked on 2026-12-28. The supported distinct direct API model IDs remain `deepseek-flash` and `deepseek-v4-pro`; retired Flash aliases are not additional current models. The assignment's third DeepSeek tier remains unavailable, so no fictional catalogue entry was added.
+
+Resend's official [onboarding sender documentation](https://resend.com/docs/guides/neon-integration) says the `onboarding@resend.dev` sender is restricted to the account owner's address. This allows a limited self-test after rotating any exposed API key; it does not remove the verified-domain requirement for delivery to other recipients. No Resend call or successful email delivery is recorded in this submission.
