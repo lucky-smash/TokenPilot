@@ -7,35 +7,34 @@ export class SupabaseConfigurationError extends Error {
   }
 }
 
-function getConfig(): { url: string; serviceKey: string } {
+function getConfig(): { url: string; apiKey: string } {
   const rawUrl = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!rawUrl || !serviceKey) throw new SupabaseConfigurationError();
+  const apiKey = process.env.SUPABASE_SECRET_KEY;
+  if (!rawUrl || !apiKey || !apiKey.startsWith("sb_secret_")) throw new SupabaseConfigurationError();
 
   try {
     const parsed = new URL(rawUrl);
     if (parsed.protocol !== "https:" && parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1") {
       throw new SupabaseConfigurationError();
     }
-    return { url: parsed.toString().replace(/\/$/, ""), serviceKey };
+    return { url: parsed.toString().replace(/\/$/, ""), apiKey };
   } catch {
     throw new SupabaseConfigurationError();
   }
 }
 
-function headers(serviceKey: string): HeadersInit {
+function headers(apiKey: string): HeadersInit {
   return {
-    apikey: serviceKey,
-    authorization: `Bearer ${serviceKey}`,
+    apikey: apiKey,
     "content-type": "application/json",
   };
 }
 
 export async function supabaseRpc(name: string, parameters: Record<string, unknown>): Promise<unknown> {
-  const { url, serviceKey } = getConfig();
+  const { url, apiKey } = getConfig();
   const response = await fetch(`${url}/rest/v1/rpc/${encodeURIComponent(name)}`, {
     method: "POST",
-    headers: headers(serviceKey),
+    headers: headers(apiKey),
     body: JSON.stringify(parameters),
     cache: "no-store",
     signal: AbortSignal.timeout(8_000),
@@ -46,11 +45,11 @@ export async function supabaseRpc(name: string, parameters: Record<string, unkno
 }
 
 export async function getPublicReportSnapshot(reportId: string): Promise<unknown | null> {
-  const { url, serviceKey } = getConfig();
+  const { url, apiKey } = getConfig();
   const query = new URLSearchParams({ select: "snapshot", id: `eq.${reportId}`, limit: "1" });
   const response = await fetch(`${url}/rest/v1/report_snapshots?${query}`, {
     method: "GET",
-    headers: headers(serviceKey),
+    headers: headers(apiKey),
     cache: "no-store",
     signal: AbortSignal.timeout(8_000),
   });

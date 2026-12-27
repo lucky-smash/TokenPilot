@@ -351,6 +351,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .public-report-header { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin-bottom: 18px; }
 .public-report-header .brand-mark { color: #17211b; text-decoration: none; }
 .public-report-badge { padding: 7px 11px; border: 1px solid #dce8e0; border-radius: 999px; background: #fff; color: #536159; font-size: 10px; }
+.report-share-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.report-share-controls > span:first-child { margin-right: 4px; color: #536159; font-size: 11px; font-weight: 600; }
+.report-share-controls button, .report-share-controls a { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid #dce8e0; border-radius: 999px; background: #fff; color: #173d2a; font: inherit; font-size: 11px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.report-share-controls button:hover, .report-share-controls a:hover { border-color: #94c9a9; background: #f1faf5; }
+.report-share-controls button:focus-visible, .report-share-controls a:focus-visible { outline: 3px solid #07804b55; outline-offset: 2px; }
 .public-report-card { padding: clamp(20px, 4vw, 36px); border: 1px solid #e1e9e4; border-radius: 18px; background: #fff; box-shadow: 0 12px 35px #14251c08; }
 .public-report-card > .eyebrow { margin: 0 0 7px; color: #087b4b; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
 .public-report-card h1 { margin: 0; font-size: clamp(27px, 5vw, 40px); letter-spacing: -.06em; }

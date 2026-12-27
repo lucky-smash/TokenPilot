@@ -4,6 +4,17 @@ This log records incidents visible in the repository history or active session o
 
 ## Confirmed historical incidents
 
+### 2026-12-27 — Credential-shaped values appeared in an environment example
+
+- **Kind:** AI-assisted secret-handling incident; not an application bug.
+- **Symptom:** During a documentation read, the assistant printed the current `.env.example` contents, which included values shaped like a Supabase Secret API key and a Resend API key instead of empty placeholders. The values are intentionally not repeated here.
+- **Root cause:** The assistant used an unrestricted `cat .env.example` while checking configuration. The working copy of this tracked example had been populated with provider-key values.
+- **Immediate fix:** The assistant replaced both values with empty strings and removed the project URL placeholder from the example. `.env.local` remains Git-ignored. A scan of current tracked files and all local Git history found no Supabase Secret or Resend key patterns, so no such values were committed. Key rotation is still required before deployment because the values appeared in session output.
+- **Files:** `.env.example`; no provider key values are recorded in this log.
+- **Verification:** `git status` showed `.env.example` as an uncommitted modification before cleanup; it now has blank credential values. `git check-ignore -v .env.local` confirmed it is ignored. Current tracked files and all local commit trees were scanned without printing values; no matching key patterns were found. No claim is made that exposed keys were rotated.
+- **Owner participation:** The assistant caused the exposure by printing the file. The owner should revoke/rotate the affected provider keys and update ignored `.env.local` before deployment. This is not a user debugging mistake.
+- **Beginner explanation:** An “example” environment file is usually committed, so it must contain blank values or harmless placeholders. A real API key in it can be copied into Git or exposed in logs. The file is now scrubbed, but any key already shown must still be replaced at its provider.
+
 ### 2026-12-27 — Unrelated text was accepted as an AI workload
 
 - **Kind:** Confirmed AI-intake product bug, reported during Day 6 manual testing by Lakshit.

@@ -4,16 +4,72 @@ import { notFound } from "next/navigation";
 import { isPublicReportSnapshot } from "@/lib/lead";
 import { getPublicReportSnapshot, SupabaseConfigurationError } from "@/lib/server/supabase";
 import { TASK_LABELS } from "@/data/pricing";
+import ReportShareControls from "./share-controls";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Shared cost report | TokenPilot",
-  description: "A public TokenPilot workload cost estimate.",
-};
-
 function currency(amount: number): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(amount);
+}
+
+const DEFAULT_METADATA: Metadata = {
+  title: "Shared cost report | TokenPilot",
+  description: "A public TokenPilot workload cost estimate.",
+  robots: { index: false, follow: true },
+};
+
+function validReportId(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function getPublicReportUrl(reportId: string): string {
+  const path = `/r/${reportId}`;
+  const configuredBase = process.env.REPORT_BASE_URL;
+  if (!configuredBase) return path;
+  try {
+    const base = new URL(configuredBase);
+    if (base.protocol !== "https:" && base.hostname !== "localhost" && base.hostname !== "127.0.0.1") return path;
+    return new URL(path, base).toString();
+  } catch {
+    return path;
+  }
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ reportId: string }> }): Promise<Metadata> {
+  const { reportId } = await params;
+  if (!validReportId(reportId)) return DEFAULT_METADATA;
+
+  try {
+    const value = await getPublicReportSnapshot(reportId);
+    if (!isPublicReportSnapshot(value)) return DEFAULT_METADATA;
+    const savings = currency(value.totals.estimatedAnnualSavingsUsd);
+    const title = `${savings} estimated annual savings | TokenPilot`;
+    const description = `A deterministic LLM workload estimate with ${savings} in estimated annual savings. Estimates are not guarantees.`;
+    const url = getPublicReportUrl(reportId);
+    const image = `${url.replace(/\/$/, "")}/opengraph-image`;
+    return {
+      title,
+      description,
+      alternates: { canonical: url },
+      openGraph: {
+        type: "website",
+        url,
+        title,
+        description,
+        siteName: "TokenPilot",
+        images: [{ url: image, width: 1200, height: 630, alt: `TokenPilot report with ${savings} estimated annual savings` }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        images: [image],
+      },
+      robots: { index: true, follow: true },
+    };
+  } catch {
+    return DEFAULT_METADATA;
+  }
 }
 
 function count(amount: number): string {
@@ -22,7 +78,7 @@ function count(amount: number): string {
 
 export default async function PublicReportPage({ params }: { params: Promise<{ reportId: string }> }) {
   const { reportId } = await params;
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reportId)) notFound();
+  if (!validReportId(reportId)) notFound();
 
   let rawSnapshot: unknown;
   try {
@@ -45,6 +101,7 @@ export default async function PublicReportPage({ params }: { params: Promise<{ r
           <Link href="/" className="brand-mark"><span className="brand-symbol" aria-hidden="true">T</span>TokenPilot</Link>
           <span className="public-report-badge">Shared estimate</span>
         </header>
+        <ReportShareControls reportUrl={getPublicReportUrl(reportId)} />
         <section className="public-report-card" aria-labelledby="report-title">
           <p className="eyebrow">DETERMINISTIC COST ESTIMATE</p>
           <h1 id="report-title">Your LLM workload report</h1>

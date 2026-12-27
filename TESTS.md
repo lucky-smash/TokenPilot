@@ -88,3 +88,35 @@ Lakshit manually reported the following three regression scenarios as passed on 
 | Ambiguous input | “I use AI sometimes for my work.” | The app requested more context and did not generate an irrelevant workload. |
 
 The results above are owner-reported manual tests, separate from Codex-authored automated tests. Other browser checks remain pending: verify a detailed valid description can be reviewed/edited and saved; privacy warning; local persistence after accepted input; manual fallback; and provider/network failure feedback. Confirm the configured project remains on eligible Gemini Free tier without linked Cloud Billing; do not enable billing. If separately verifying missing-key fallback, blank `GEMINI_API_KEY` in `.env.local`, restart the server, submit a short description, and expect “AI intake is not configured” with manual input available; restore the local key afterward. Shared per-IP and daily-budget controls now call atomic Supabase RPCs, but they remain unverified until the migration and server configuration are applied.
+
+
+MVP-6 adds the dynamic `src/app/r/[reportId]/opengraph-image.tsx` route and `generateMetadata` in `src/app/r/[reportId]/page.tsx`. Existing automated snapshot validation verifies public snapshots reject extra private fields. No automated image rendering or social-crawler integration test is present. The later local integration verification below supersedes the earlier setup-pending state for URL creation and Supabase reload; image metadata and share-button behavior remain unverified.
+
+After MVP-6 implementation on 2026-12-27: `npm test` passed 31 tests (0 failed), `npm run lint` passed, `npm run typecheck` passed, and `npm run build` passed. The build included dynamic `/r/[reportId]` and `/r/[reportId]/opengraph-image` routes. Existing snapshot tests reject private fields; no automated image-rendering or social-crawler integration test is present. Live local URL creation and Supabase lookup were subsequently verified as described below. Metadata rendering and share-button behavior remain unverified.
+
+## MVP-5/6 local integration verification — 2026-12-27
+
+The following results were manually performed and reported by Lakshit during local development. They verify this configured local Supabase project and the observed UI flow; they do not prove production deployment, concurrent behavior under load, or email delivery.
+
+| Scenario | Result | Evidence / limit |
+|---|---|---|
+| Submit report after configuring Supabase and report origin | Passed: app generated a UUID public report URL and opened the saved report. | Browser screenshot was shared in the session; no repository screenshot path was supplied. |
+| Refresh generated report URL | Passed: the same saved report loaded after refresh. | Owner-reported manual check; this confirms the report snapshot was retrievable after the initial response. |
+| Shared report rate limiting | Passed: after repeated submissions, the app displayed “Too many report requests from this address. Try again later.” | Owner-shared browser result; no concurrency/load test. |
+| Resend email delivery | Blocked / not verified. | The owner has no verified sending domain. No email delivery is claimed. |
+
+The first report submissions exposed configuration errors (a placeholder Supabase URL and then a missing `REPORT_BASE_URL`). Those requests were made before the successful report save and consumed rate-limit attempts. The later successful report and refresh establish the local persistence path; the subsequent limit response is expected control behavior.
+
+## MVP-5/6 remaining manual verification
+
+- Submit a report and verify it is saved only after successful Supabase persistence; check the returned UUID URL. **Passed locally per owner report.**
+- Open the public URL and verify it shows model, volume, and estimate fields while exposing no lead details. **Report opened and reloaded; social metadata/privacy inspection remains pending.**
+- Open an invalid UUID and a valid-shaped unknown UUID; verify both produce a not-found state.
+- Inspect page source or social preview metadata for canonical URL, Open Graph title/description/image, and Twitter/X `summary_large_image` tags. Confirm the image shows the saved estimated annual savings.
+- Use Copy link, Share on X, and Share on LinkedIn; verify each uses the current report URL.
+- Submit with Resend unavailable or rejected; confirm the UI says email was not accepted while the saved report link remains usable. **Delivery is blocked by missing verified domain; specific fallback wording not separately recorded.**
+- Verify rate limiting and the daily reservation against configured Supabase, including concurrent requests; local unit tests do not prove the SQL RPC behavior. **Report limit was observed; Gemini daily-cap concurrency remains unverified.**
+
+After updating Supabase REST authentication for current Secret API keys on 2026-12-27: `npm test` passed 31 tests (0 failed), `npm run lint` passed, `npm run typecheck` passed, and `npm run build` passed, including `/api/reports`, `/r/[reportId]`, and `/r/[reportId]/opengraph-image`. No live Supabase request was made because replacement credentials have not been configured.
+
+After local Supabase configuration and submission-readiness documentation updates on 2026-12-27: `npm test` passed **31 tests, 0 failed**; `npm run lint` passed; `npm run typecheck` passed; and `npm run build` passed. The build included the static landing/dashboard and dynamic report, API, and Open Graph image routes. Node emitted the existing `MODULE_TYPELESS_PACKAGE_JSON` warnings in the test runner. These local checks do not run GitHub Actions or verify Vercel deployment, social-crawler previews, Gemini's daily cap under concurrency, or Resend delivery.

@@ -64,12 +64,12 @@ Entries must reflect actual work and owner-provided hours. Do not fill in person
 
 ## Day 6 — 2026-12-27
 
-**Hours worked:** Not recorded
+**Hours worked:** Pending owner input (not finalized)
 
-**Shipped today:** The AI intake could accept unrelated personal text as a workload. After Lakshit inspected the nullable-field validator and identified the structural-validation gap, Codex implemented workload/unrelated/unclear classification, source-evidence validation, consistent workload-array checks, user feedback, and automated regression tests. Lakshit manually reported passing browser results for unrelated, relevant-but-incomplete, and ambiguous descriptions. Codex then implemented MVP-4's deterministic result explanations, alternatives, savings contribution chart, Meterline scenario, and connected price-alert lead form. MVP-5 source now includes lead validation, atomic Supabase-backed report and lead storage, shared per-IP rate limits, conservative daily LLM budget reservations, sanitized public report URLs, and Resend transactional email handling. External database and email setup and live integration remain unverified; no paid service fallback was introduced. Day 6 hours and personal reflection are not finalized.
+**Shipped today:** The AI intake could accept unrelated personal text as a workload. After Lakshit inspected the nullable-field validator and identified the structural-validation gap, Codex implemented workload/unrelated/unclear classification, source-evidence validation, consistent workload-array checks, user feedback, and automated regression tests. Lakshit manually reported passing browser results for unrelated, relevant-but-incomplete, and ambiguous descriptions. Codex then implemented MVP-4's deterministic result explanations, alternatives, savings contribution chart, Meterline scenario, and connected price-alert lead form. MVP-5 source includes lead validation, atomic Supabase-backed report and lead storage, shared per-IP rate limits, conservative daily LLM budget reservations, sanitized report URLs, and Resend email handling. MVP-6 source adds a dynamic savings preview image, social metadata, and sharing controls. On 2026-12-27, Lakshit manually verified a report was generated, opened, and remained available after browser refresh; repeated submissions later showed the shared report limit. Resend delivery remains unavailable because no verified sender domain is available. Codex added `.github/workflows/ci.yml` and completed honest submission-documentation drafts. No paid service fallback was introduced. Hours and personal reflection remain pending owner input.
 
-**Learned:** Not recorded
+**Learned:** Pending owner input (not finalized)
 
-**Stuck on:** Not recorded
+**Stuck on:** Pending owner input (not finalized)
 
-**Tomorrow:** Not recorded
+**Tomorrow:** Pending owner input; submission work is still in progress.

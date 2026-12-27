@@ -1,40 +1,68 @@
 # TokenPilot
 
-TokenPilot is a free LLM cost-optimizer MVP for engineering teams that want to estimate API spend and compare deterministic cost-saving scenarios. The dashboard supports editable multi-workload estimates and optional Gemini-powered extraction of workload fields; all prices, optimization, and savings calculations stay in application code.
+TokenPilot is a free LLM API cost-planning tool for engineering teams comparing model choices and optimization scenarios. It accepts structured workload inputs, estimates costs deterministically from a sourced model catalogue, and can optionally extract workload fields from plain English for the user to review.
 
-## Status
+## Current status
 
-Manual workload entry, local browser persistence, deterministic optimization, optional Gemini intake, result recommendations, report capture, public report pages, shared-limit source code, and email integration source are implemented. Supabase and Resend still require owner setup, so live storage/email are unverified; deployment and remaining assignment deliverables are pending.
+Local report creation, Supabase persistence, public report loading, and persistence after browser refresh were manually verified on 2026-12-27. The shared report limit also returned its expected limit message after repeated submissions. Resend delivery is not verified and remains unavailable because no verified sending domain is configured. Production deployment is available at [https://token-pilot-ydw7.vercel.app](https://token-pilot-ydw7.vercel.app); the currently Ready deployment is still on the Day 5 commit pending this push and redeployment.
 
-## Project map
+## Screenshots and demo
 
-| Area | Files | Purpose |
-|---|---|---|
-| Start here | `PROJECT_STATUS.md`, `AGENTS.md` | Next-session handoff and permanent working rules. |
-| Assignment | `REQUIREMENTS.md` | Traceable list of requirements from the supplied PDF. |
-| Web app | `src/app/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css` | Homepage route, shared page shell/metadata, and styles. |
-| Tooling | `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `.gitignore` | Dependencies, checks, framework config, and ignored local/generated files. |
-| Engineering evidence | `ARCHITECTURE.md`, `TESTS.md`, `BUILD_LOG.md`, `RETRO.md`, `INTERVIEW_PREPARATION.md` | Architecture, verification, daily record, retrospective, and interview preparation. |
-| Product and business | `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, `METRICS.md` | Required product, research, and business evidence. These are skeletons until genuine work is done. |
-| Supplemental notes | `docs/` | Project notes that are not required as root-level submission files. |
-| Day 1 learning and discovery prep | `docs/PRICING_BASICS.md`, `docs/CUSTOMER_DISCOVERY_STARTER.md` | Token-cost formula/example and an unsent interview guide. |
+- Verified batch scenario: [batch optimization screenshot](docs/screenshots/manual-testing/batch-100-percent.png).
+- Two additional assignment screenshots: pending owner capture; no files are claimed here.
+- Demo video: pending owner recording and link.
 
-Assignment-required Markdown files stay at the repository root because the PDF says their exact filenames and location are mandatory.
+These are submission evidence blockers. The existing screenshots referenced in `TESTS.md` were not all available as repository files.
 
 ## Quick start
 
-Use Node.js 22.12.0 or another version compatible with the pinned toolchain. Install with `npm install`, start the local server with `npm run dev`, run lint with `npm run lint`, check TypeScript with `npm run typecheck`, run automated tests with `npm test`, and create a production build with `npm run build`.
+Use Node.js 22.12.0 and npm:
+
+```bash
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+Open `http://127.0.0.1:3000/app`. Quality checks:
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
 
 ## Environment variables
 
-For optional workload extraction and report capture, copy `.env.example` to `.env.local`. `GEMINI_API_KEY` must belong to an unbilled Gemini Free project. For report persistence, create a Supabase Free project, apply `supabase/migrations/202612270001_mvp5_reports_and_limits.sql`, and set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and a random `RATE_LIMIT_HMAC_SECRET` (at least 32 characters). For report email, set `RESEND_API_KEY` and `RESEND_FROM_EMAIL`; Resend requires a verified sender domain for recipients other than the account owner's test address. Set `REPORT_BASE_URL` to the public HTTPS origin before production. Keep every secret in ignored `.env.local`; never prefix server secrets with `NEXT_PUBLIC_`. No paid fallback is configured. On 2026-12-27, the official free pages listed Supabase Free as $0 with 500 MB database and Resend Free as $0 with 3,000 emails/month and 100/day; see `PRICING_SOURCES.md` for source links and limitations.
+Copy `.env.example` to ignored `.env.local`. Keep every credential server-side; do not use a `NEXT_PUBLIC_` prefix.
 
-Gemini free-tier descriptions are sent to Google, may be used to improve Google products, and may be read by human reviewers. Do not submit personal, confidential, or customer information. Manual entry remains available without a key.
+| Variable | Purpose |
+|---|---|
+| `GEMINI_API_KEY` | Optional server-only Gemini workload extraction. Use an eligible unbilled Free project; do not enable billing. |
+| `SUPABASE_URL` | Supabase project URL. |
+| `SUPABASE_SECRET_KEY` | Server-only Supabase Secret API key. Never expose it to a browser. |
+| `RATE_LIMIT_HMAC_SECRET` | Random server-only value of at least 32 characters for hashing IPs. |
+| `REPORT_BASE_URL` | Local: `http://127.0.0.1:3000`; deployment: the public HTTPS Vercel origin. |
+| `RESEND_API_KEY` | Optional server-only sending key. Leave unset while sender-domain setup is unavailable. |
+| `RESEND_FROM_EMAIL` | Address on a verified domain. Email delivery is unavailable until such a domain is configured. |
 
-## Decisions
+Apply `supabase/migrations/202612270001_mvp5_reports_and_limits.sql` to the Supabase project before enabling reports. Report snapshots are public to anyone with the link; lead information is stored separately. Resend acceptance would mean provider acceptance, not confirmed inbox delivery. No paid fallback is configured.
 
-Trade-offs: workloads in the calculator remain browser-local while emailed report snapshots are saved to Supabase; public report links are accessible to anyone holding the UUID link; report email is attempted only after persistence and “accepted” does not mean delivered; daily Gemini spending reserves a conservative amount and never refunds failed attempts; free-tier Supabase/Resend limits are prototype-scale and no paid fallback is enabled.
+## Decisions and trade-offs
+
+1. Next.js App Router combines public pages and server-only API routes in one TypeScript app; the trade-off is a framework-specific deployment surface.
+2. Cost math is deterministic TypeScript, while Gemini only extracts fields; this is easier to audit but does not automatically prove model quality.
+3. Workload editing is local to the browser, while explicitly submitted reports and separate lead details use Supabase; there is no user account or cloud sync for drafts.
+4. A public UUID report link is easy to share, but anyone who gets the link can view its sanitized snapshot.
+5. Free-tier infrastructure and conservative fixed limits support a no-budget MVP, but inactivity, quotas, missing backups, and unavailable transactional email limit operational reliability.
 
 ## Deployment
 
-Not deployed. Supabase Free may pause after one week of inactivity and does not provide automatic database backups. Resend Free currently allows 3,000 emails/month and 100/day. Stay within those free limits; never enable paid billing.
+The required GitHub Actions workflow is in `.github/workflows/ci.yml`. It runs lint, type-check, tests, and a production build on pushes and pull requests targeting `main`. GitHub checks are not yet verified because the workflow has not run remotely.
+
+The production URL is https://token-pilot-ydw7.vercel.app. Before relying on the new deployment, rotate any provider keys exposed during local configuration, then add the required server variables (`GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `RATE_LIMIT_HMAC_SECRET`) in Vercel Project Settings → Environment Variables. Set `REPORT_BASE_URL` to `https://token-pilot-ydw7.vercel.app`. Keep Resend variables unset until a verified sender domain is available. No paid billing is required or authorized.
+
+## Evidence and research limits
+
+Three fully documented qualifying customer interviews have not been completed. One genuine 10-minute technical discussion occurred; detailed answers from the contacted people remain pending. See `CUSTOMER_CONVERSATIONS.md`. Do not interpret catalogue task-fit tiers or estimated savings as measured model quality or guaranteed savings.

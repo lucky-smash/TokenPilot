@@ -103,3 +103,22 @@ It means Resend accepted the API request; it does not prove that the email reach
 ### What remains outside the MVP-5 source implementation?
 
 Supabase account setup, applying the migration, server-only credentials and HMAC secret, plus Resend key and sender-domain setup are still required. The code has not been verified against a live database or email provider. Supabase Free can pause after inactivity and has no automatic backups; free quotas are prototype-scale. The application does not enable paid billing or a paid fallback.
+
+
+## MVP-6 public reports and sharing
+
+### How does a report link get its preview image?
+
+Each saved report gets a random UUID URL. The page's `generateMetadata` function loads the public snapshot and puts its estimated annual savings into the title and description. The `opengraph-image.tsx` route loads the same sanitized snapshot and renders a 1200×630 PNG using Next.js `ImageResponse`. The page also advertises that image in Open Graph and Twitter/X large-image metadata. No Gemini call or new dependency is needed.
+
+### How do the share buttons work?
+
+The report page has a copy-link button and links that open X and LinkedIn sharing dialogs with the public report URL. Those services fetch the page's metadata and image when generating a preview. Preview behavior must be checked with the deployed URL because crawlers cannot fetch localhost or an unconfigured report.
+
+### Why is it safe to use report data in public metadata?
+
+The page and image read `report_snapshots`, which stores only the public report fields. Email, company, role, and spend band are stored separately in the lead table. Metadata is built from the sanitized snapshot and does not query or include the lead row. A UUID link is still public to anyone who obtains it, so the form warns users before saving.
+
+### What happens for a bad or missing report ID?
+
+The page and image first require a UUID-shaped identifier. Invalid IDs and identifiers without a saved snapshot return a not-found response. A temporary database error shows an unavailable state on the report page. This code path still needs integration checks against a configured Supabase project.
