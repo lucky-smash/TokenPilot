@@ -4,7 +4,7 @@ TokenPilot is a free LLM API cost-planning tool for engineering teams comparing 
 
 ## Current status
 
-Local report creation, Supabase persistence, public report loading, and persistence after browser refresh were manually verified on 2026-12-27. The shared report limit also returned its expected limit message after repeated submissions. Resend delivery is not verified and remains unavailable because no verified sending domain is configured. Production deployment is available at [https://token-pilot-ydw7.vercel.app](https://token-pilot-ydw7.vercel.app); the currently Ready deployment is still on the Day 5 commit pending this push and redeployment.
+Local report creation, Supabase persistence, public report loading, and persistence after browser refresh were manually verified on 2026-12-27. The shared report limit also returned its expected limit message after repeated submissions. Resend delivery is not verified and remains unavailable because no verified sending domain is configured. Production deployment is available at [https://token-pilot-ydw7.vercel.app](https://token-pilot-ydw7.vercel.app). The submission commit is pushed to `main`; confirm its Vercel deployment reaches Ready before treating these latest changes as live.
 
 ## Screenshots and demo
 

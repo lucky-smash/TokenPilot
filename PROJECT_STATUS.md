@@ -25,7 +25,7 @@ Lakshit estimates that SolutionBowl has operated for about 10 years and has 60â€
 
 ## Exact next task
 
-The production URL `https://token-pilot-ydw7.vercel.app` is Ready on the Day 5 commit. Push this submission commit to trigger Vercel redeployment. Rotate the Supabase key that appeared in assistant output and revoke the exposed Resend key before relying on production; Resend remains unconfigured until a verified sender domain exists. Finish only submission evidence and owner-authored reflection/interview requirements that can be completed honestly.
+The production URL is `https://token-pilot-ydw7.vercel.app`. Submission commit `abca01d` was pushed to `origin/main`, triggering GitHub CI and Vercel deployment; verify both results. Rotate the Supabase key that appeared in assistant output and revoke the exposed Resend key before relying on production; Resend remains unconfigured until a verified sender domain exists. Finish only submission evidence and owner-authored reflection/interview requirements that can be completed honestly.
 
 Historical debugging incidents and evidence limits are documented in `DEBUGGING_LOG.md`. It distinguishes application type errors and test expectation mistakes from setup/network permission issues, and records where original command transcripts were not retained.
 
@@ -75,4 +75,4 @@ Pre-dashboard tests, reported by Lakshit: original single-row baseline $100/mont
 
 ## Git handover
 
-The local MVP-5 checkpoint is `9a456d9` (`feat: implement MVP-5 report capture and safeguards`); it is not pushed. Day 6 documentation, `.env.example` cleanup, CI, and MVP-6 application changes are uncommitted. Recheck status and secret scans before staging. No push was authorized.
+The local MVP-5 checkpoint is `9a456d9` (`feat: implement MVP-5 report capture and safeguards`). Day 6 documentation, `.env.example` cleanup, CI, and MVP-6 application changes were committed as `abca01d` and pushed to `origin/main`. The worktree was clean after the push. The latest CI and Vercel statuses still require checking in their dashboards.
