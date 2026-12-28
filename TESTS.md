@@ -134,3 +134,9 @@ GitHub Actions CI run `52168568756` passed for commit `f4a8a6a4e1ea73993c49ff2e8
 Resend was not called. Its onboarding sender may support a restricted self-test to the account owner's address after the exposed API key is rotated; sending to arbitrary recipients still requires a verified domain. No email delivery is claimed.
 
 After the submission documentation updates, ran `npm test`: **31 passed, 0 failed**; `npm run lint`: passed; `npm run typecheck`: passed; `npm run build`: passed. Node printed existing `MODULE_TYPELESS_PACKAGE_JSON` warnings during tests. GitHub Actions then passed for the resulting commit as recorded above.
+
+After adding the 2026-12-28 report-service diagnosis, reran `npm test`: **31 passed, 0 failed**; `npm run lint`: passed; `npm run typecheck`: passed; `npm run build`: passed. `git diff --check` passed. The Node TypeScript-stripping module-type warning remains non-failing.
+
+### Report endpoint diagnostic — 2026-12-28
+
+At investigation time, no local server was listening on `127.0.0.1:3000`; an HTTP request failed to connect. After starting Next.js, a deliberately invalid `POST /api/reports` returned HTTP 400 JSON validation feedback. Server logs showed the API compiled and handled the request. Because the shared-rate-limit RPC runs before input validation, this also verified the configured local Supabase connection and that RPC. The request did not create a report or call Resend. It does not verify `create_report_with_lead`, persistence, or the public link. Production root and `/app` returned HTTP 200; the saved-report path continued to render “REPORT STORAGE NOT CONFIGURED,” and the Open Graph image route returned HTTP 404. Full report and sharing verification remains blocked until exposed credentials are rotated, the production environment is confirmed/redeployed, and a safe report save is completed.

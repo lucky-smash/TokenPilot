@@ -112,6 +112,16 @@ This log records incidents visible in the repository history or active session o
 - **Verification:** Next.js reported `Local: http://127.0.0.1:3000` and `Ready in 4.1s`.
 - **Owner participation:** The user requested that the local server be started; the assistant handled the environment retry.
 
+### 2026-12-28 — Local report form reported that the service could not be reached
+
+- **Kind:** Local runtime/server availability issue; no report API defect has been reproduced.
+- **Symptom:** The owner reported the lead form message “The report service could not be reached. Your workload remains saved in this browser.” At investigation time, nothing was listening on `127.0.0.1:3000`; a request to `/api/reports` failed at connection setup.
+- **Root cause observed in this workspace:** The local Next.js server was not running. Starting it with the ordinary sandbox command first failed with `listen EPERM`; the approved localhost-only retry started successfully. The route then compiled, and a deliberately invalid `POST /api/reports` reached the API and returned HTTP 400 with its expected JSON validation response. The server log recorded `POST /api/reports 400`; no report was created and no email was sent.
+- **What this verifies and does not verify:** The local fetch path, environment loading, and `consume_api_rate_limit` RPC completed. This does not verify the report-write RPC, a new report's persistence, or public share metadata. Those require a safe post-rotation end-to-end save.
+- **Production observation:** The production report page still rendered “REPORT STORAGE NOT CONFIGURED”; root and `/app` returned 200. In `src/lib/server/supabase.ts`, that specific message means `SUPABASE_URL` is absent/invalid or `SUPABASE_SECRET_KEY` is absent or does not start with the required `sb_secret_` prefix. The browser-visible production page cannot distinguish an outdated deployment from a Vercel production-scope or key-format error. The owner must rotate exposed credentials, confirm Production environment scope, and redeploy before report-write verification.
+- **Files / code:** `src/app/api/reports/route.ts`, `src/lib/server/supabase.ts`, and `src/app/lead-capture.tsx`.
+- **Owner participation:** The owner reported the original UI symptom. The assistant reproduced the absent-server condition in this workspace and started the local development server.
+
 ## Warnings that are not confirmed bugs
 
 - On the Day 6 test runs, Node emitted `MODULE_TYPELESS_PACKAGE_JSON` while using `--experimental-strip-types`, saying it reparsed TypeScript as ES modules. The earlier suite had 20 passing tests and the post-fix suite has 24 passing tests. This is a test-runtime/performance warning, not evidence of wrong cost results. No package-wide module-mode change was made because that could affect Next.js configuration/runtime behavior.

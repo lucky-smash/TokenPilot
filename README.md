@@ -4,7 +4,7 @@ TokenPilot is a free LLM API cost-planning tool for engineering teams comparing 
 
 ## Current status
 
-Local report creation, Supabase persistence, public report loading, and persistence after browser refresh were manually verified on 2026-12-27. The shared report limit also returned its expected limit message after repeated submissions. Production root and `/app` returned HTTP 200 on 2026-12-28, but a saved report lookup currently shows a storage configuration error; production report persistence is not verified. Resend delivery is not verified. Without a verified domain, Resend's onboarding sender can only be used for a restricted self-test to the account owner, not arbitrary report recipients. The production URL is [https://token-pilot-ydw7.vercel.app](https://token-pilot-ydw7.vercel.app).
+Local report creation, Supabase persistence, public report loading, and persistence after browser refresh were manually verified on 2026-12-27. The shared report limit also returned its expected limit message after repeated submissions. On 2026-12-28, this workspace had no local dev server listening; after startup, a non-writing invalid request reached the API and its Supabase rate-limit RPC, but report writes were not retested. Production root and `/app` return HTTP 200, while a saved report lookup still shows a storage configuration error. Production report persistence is not currently verified. Resend delivery is not verified. Without a verified domain, Resend's onboarding sender can only be used for a restricted self-test to the account owner, not arbitrary report recipients. The production URL is [https://token-pilot-ydw7.vercel.app](https://token-pilot-ydw7.vercel.app).
 
 ## Screenshots and demo
 
