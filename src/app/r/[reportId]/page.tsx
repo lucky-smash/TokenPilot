@@ -98,7 +98,10 @@ export default async function PublicReportPage({ params }: { params: Promise<{ r
     <main className="public-report-page">
       <div className="public-report-shell">
         <header className="public-report-header">
-          <Link href="/" className="brand-mark"><span className="brand-symbol" aria-hidden="true">T</span>TokenPilot</Link>
+          <Link href="/" className="brand" aria-label="TokenPilot home">
+            <span className="brand-mark" aria-hidden="true">T</span>
+            <span>TokenPilot</span>
+          </Link>
           <span className="public-report-badge">Shared estimate</span>
         </header>
         <ReportShareControls reportUrl={getPublicReportUrl(reportId)} />
