@@ -139,6 +139,16 @@ After adding the 2026-12-28 report-service diagnosis, reran `npm test`: **31 pas
 
 After the synthetic local report integration check and final documentation changes, the same four commands were run again: `npm test` **31 passed, 0 failed**, lint passed, typecheck passed, production build passed. The test runner emitted its existing `MODULE_TYPELESS_PACKAGE_JSON` warning. `git diff --check` passed.
 
+### Post-submission production verification — 2026-12-28
+
+This owner-reported production success supersedes the earlier dated production failure observations in this file. Those entries remain as debugging history and should not be read as current status.
+
+The owner manually reports that after replacing the Supabase secret key in local and Vercel Production: report submission and persistence succeeded; the public report opened in Chrome Incognito without authentication; Resend delivered the actual email to the registered account's Gmail inbox; and opening the report link in that email loaded the saved report. The displayed values matched the dashboard: $100.00 current monthly, $10.70 provider-optimized monthly, $8.56 fictional Meterline scenario, and $1,097.28 estimated annual savings. This is owner-reported browser verification, not an automated end-to-end test.
+
+Automated HTTP inspection of the deployed public report returned HTTP 200 and found the TokenPilot brand, Copy Link/X/LinkedIn controls, canonical/Open Graph/Twitter large-image metadata, and no email-address match in the HTML. The Open Graph image endpoint returned HTTP 200 with `image/png` and a PNG signature. Existing source tests validate that public report snapshots exclude lead details. The actual clipboard action and third-party social crawler rendering were not automated.
+
+Email sender limitation: the actual delivery used Resend's `onboarding@resend.dev` sender and was received at the registered account email. Resend restricts this sender to that account address until a custom domain is verified; delivery to arbitrary recipients remains unavailable. No paid service or domain was enabled.
+
 ### Report endpoint diagnostic — 2026-12-28
 
 At investigation time, no local server was listening on `127.0.0.1:3000`; an HTTP request failed to connect. After starting Next.js, a deliberately invalid `POST /api/reports` returned HTTP 400 JSON validation feedback. Server logs showed the API compiled and handled the request. Because the shared-rate-limit RPC runs before input validation, this also verified the configured local Supabase connection and that RPC. The request did not create a report or call Resend. Local report persistence and public link behavior were then verified by the synthetic integration check below. Production root and `/app` returned HTTP 200; the saved-report path continued to render “REPORT STORAGE NOT CONFIGURED,” and the Open Graph image route returned HTTP 404. Production report and share-preview verification remain blocked until its Supabase environment/RPC configuration works and a safe production save is completed.

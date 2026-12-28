@@ -123,6 +123,14 @@ This log records incidents visible in the repository history or active session o
 - **Files / code:** `src/app/api/reports/route.ts`, `src/lib/server/supabase.ts`, and `src/app/lead-capture.tsx`.
 - **Owner participation:** The owner reported the original UI symptom. The assistant reproduced the absent-server condition in this workspace and started the local development server.
 
+### Production report follow-up — 2026-12-28 (supersedes earlier failure status)
+
+- **Owner-reported resolution:** Lakshit replaced the Supabase secret key in local and Vercel Production and reports that production report submission then succeeded. The exact earlier key/configuration failure was not captured in logs, so this record does not claim a more specific diagnosis.
+- **Owner-reported verification:** A report was created and persisted in production; the public link opened in Chrome Incognito without authentication; Resend delivered the email to the registered Gmail inbox; and the email link opened the saved report. Dashboard and report values matched: $100.00 current monthly, $10.70 provider-optimized monthly, $8.56 fictional Meterline scenario, and $1,097.28 estimated annual savings.
+- **Additional deployed checks:** Automated HTTP inspection found the public page share controls and canonical/Open Graph/Twitter metadata, an OG route returning a valid PNG, and no email-address match in the page HTML. The public snapshot code/test excludes lead details. Clipboard use and social crawler rendering were not independently exercised.
+- **Email limitation:** `onboarding@resend.dev` delivered to the registered account email. Sending to arbitrary recipients requires a verified custom domain. No domain or paid service was enabled.
+- **Security status:** The owner deferred broader credential rotation. This is still an unresolved security risk; no credentials are included in this record.
+
 ## Warnings that are not confirmed bugs
 
 - On the Day 6 test runs, Node emitted `MODULE_TYPELESS_PACKAGE_JSON` while using `--experimental-strip-types`, saying it reparsed TypeScript as ES modules. The earlier suite had 20 passing tests and the post-fix suite has 24 passing tests. This is a test-runtime/performance warning, not evidence of wrong cost results. No package-wide module-mode change was made because that could affect Next.js configuration/runtime behavior.
