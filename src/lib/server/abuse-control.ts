@@ -1,14 +1,10 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { DAILY_LLM_CAP_MICROS, MAX_GEMINI_REQUEST_RESERVATION_MICROS } from "../llm-budget";
+import { AbuseControlConfigurationError } from "./safe-errors";
 import { supabaseRpc } from "./supabase";
 
-export class AbuseControlConfigurationError extends Error {
-  constructor() {
-    super("Shared abuse controls are not configured.");
-    this.name = "AbuseControlConfigurationError";
-  }
-}
+export { AbuseControlConfigurationError } from "./safe-errors";
 
 function hashRequestIp(request: Request): string {
   const secret = process.env.RATE_LIMIT_HMAC_SECRET;

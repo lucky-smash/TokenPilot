@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { consumeApiRateLimit } from "@/lib/server/abuse-control";
+import { classifyReportGateFailure } from "@/lib/server/safe-errors";
 import { SupabaseConfigurationError, supabaseRpc } from "@/lib/server/supabase";
 import { sendTransactionalReportEmail } from "@/lib/server/resend";
 import { createPublicReportSnapshot, validateLeadSubmission } from "@/lib/lead";
@@ -30,7 +31,9 @@ export async function POST(request: Request) {
   let ipAllowed: boolean;
   try {
     ipAllowed = await consumeApiRateLimit(request, "report_submit", 3600, 5);
-  } catch {
+  } catch (error) {
+    const diagnostic = classifyReportGateFailure(error);
+    console.error("report_rate_limit_gate_failed", diagnostic);
     return errorResponse(503, "shared_limits_unavailable", "Secure report submission is temporarily unavailable.");
   }
   if (!ipAllowed) return errorResponse(429, "rate_limited", "Too many report requests from this address. Try again later.");
